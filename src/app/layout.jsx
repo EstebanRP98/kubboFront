@@ -25,7 +25,7 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 });
 
 export const metadata = {
-  title: "Petpal - Pet Care and Pet Shop NextJS Template",
+  title: "My Kubbo - Explora el universo Pet",
 };
 
 export default function RootLayout({ children }) {
