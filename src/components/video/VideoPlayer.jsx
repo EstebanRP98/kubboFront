@@ -15,7 +15,7 @@ export const VideoPlayer = ({ trigger, src }) => {
       lockScroll
     >
       <Iframe
-        url={src ?? "https://www.youtube.com/embed/XdFfCPK5ycw"}
+        url={src ?? "https://www.youtube.com/embed/K9bN5PK85IU?si=V68nmkfDAZpzoRyV"}
         width="100%"
         height="400px"
         id=""
