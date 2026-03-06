@@ -1,0 +1,491 @@
+/* ============================================================
+   KUBBO CHARMS — Estilos de la sección /charms
+   Paleta: primary #894b8d | secondary #002169 | yellow #ffbe17
+   ============================================================ */
+
+/* ─── HERO ─────────────────────────────────────────────────── */
+.charms-hero {
+  min-height: 100vh;
+  background: linear-gradient(145deg, #0e104b 0%, #002169 55%, #894b8d 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.charms-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 70% 30%, rgba(137, 75, 141, 0.35) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+.charms-hero__eyebrow {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: #cab9ed;
+  margin-bottom: 20px;
+}
+
+.charms-hero__title {
+  font-size: clamp(3.5rem, 9vw, 8rem);
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.05;
+  margin-bottom: 24px;
+  letter-spacing: -2px;
+}
+
+.charms-hero__title span {
+  color: #ffbe17;
+}
+
+.charms-hero__subtitle {
+  font-size: clamp(1.1rem, 2.5vw, 1.4rem);
+  color: rgba(255, 255, 255, 0.75);
+  max-width: 520px;
+  margin: 0 auto 48px;
+  line-height: 1.6;
+}
+
+.charms-hero__scroll {
+  position: absolute;
+  bottom: 36px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  animation: heroScrollBounce 2s ease-in-out infinite;
+}
+
+.charms-hero__scroll-line {
+  width: 1px;
+  height: 50px;
+  background: linear-gradient(to bottom, rgba(255,255,255,0.5), transparent);
+}
+
+@keyframes heroScrollBounce {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(8px); }
+}
+
+/* Partículas decorativas flotantes */
+.charms-hero__float {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0.12;
+  font-size: 5rem;
+  animation: floatAround 8s ease-in-out infinite;
+  user-select: none;
+}
+.charms-hero__float:nth-child(1) { top: 12%; left: 8%; animation-delay: 0s; }
+.charms-hero__float:nth-child(2) { top: 20%; right: 10%; animation-delay: 1.5s; font-size: 3.5rem; }
+.charms-hero__float:nth-child(3) { bottom: 20%; left: 12%; animation-delay: 3s; font-size: 4rem; }
+.charms-hero__float:nth-child(4) { bottom: 15%; right: 8%; animation-delay: 2s; font-size: 6rem; }
+
+@keyframes floatAround {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  33% { transform: translateY(-18px) rotate(5deg); }
+  66% { transform: translateY(10px) rotate(-5deg); }
+}
+
+/* ─── STATEMENT ─────────────────────────────────────────────── */
+.charms-statement {
+  background: #f7f4f7;
+  padding: 120px 0;
+  text-align: center;
+}
+
+.charms-statement__text {
+  font-size: clamp(1.8rem, 4vw, 3.2rem);
+  font-weight: 800;
+  color: #002169;
+  line-height: 1.25;
+  max-width: 820px;
+  margin: 0 auto 20px;
+}
+
+.charms-statement__sub {
+  font-size: 1.1rem;
+  color: #445374;
+  max-width: 500px;
+  margin: 0 auto;
+  line-height: 1.7;
+}
+
+/* ─── CINEMATIC — Secciones apiladas (Apple-style) ──────────── */
+.charms-presentation {
+  display: flex;
+  flex-direction: column;
+}
+
+.charms-scene-full {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 80px 20px;
+}
+
+.charms-scene-full__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 640px;
+}
+
+/* Fondos por escena */
+.charms-scene--park {
+  background: linear-gradient(160deg, #002169 0%, #1a3a6e 100%);
+}
+
+.charms-scene--home {
+  background: linear-gradient(160deg, #4a1a6e 0%, #894b8d 100%);
+}
+
+.charms-scene--always {
+  background: linear-gradient(160deg, #3d1a6e 0%, #894b8d 55%, #cab9ed 100%);
+}
+
+.charms-scene__emoji {
+  font-size: clamp(5rem, 15vw, 10rem);
+  line-height: 1;
+  margin-bottom: 24px;
+  display: block;
+  filter: drop-shadow(0 0 40px rgba(255,255,255,0.2));
+}
+
+.charms-scene__tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.6);
+  margin-bottom: 16px;
+}
+
+.charms-scene__title {
+  font-size: clamp(2rem, 5vw, 4rem);
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.15;
+  margin-bottom: 20px;
+  letter-spacing: -1px;
+}
+
+.charms-scene__desc {
+  font-size: clamp(1rem, 2vw, 1.2rem);
+  color: rgba(255, 255, 255, 0.8);
+  max-width: 480px;
+  margin: 0 auto;
+  line-height: 1.7;
+}
+
+/* ─── CATÁLOGO ──────────────────────────────────────────────── */
+.charms-catalog {
+  padding: 100px 0;
+  background: #ffffff;
+}
+
+.charms-catalog__header {
+  text-align: center;
+  margin-bottom: 60px;
+}
+
+.charms-catalog__eyebrow {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: #894b8d;
+  margin-bottom: 14px;
+}
+
+.charms-catalog__title {
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 800;
+  color: #002169;
+  margin-bottom: 16px;
+}
+
+.charms-catalog__desc {
+  font-size: 1.05rem;
+  color: #445374;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+/* Filtros */
+.charms-filters {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 48px;
+  flex-wrap: wrap;
+}
+
+.charms-filter-btn {
+  padding: 10px 24px;
+  border-radius: 50px;
+  border: 2px solid #e0d6e0;
+  background: transparent;
+  color: #445374;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.charms-filter-btn:hover {
+  border-color: #894b8d;
+  color: #894b8d;
+}
+
+.charms-filter-btn.active {
+  background: #894b8d;
+  border-color: #894b8d;
+  color: #ffffff;
+}
+
+/* Charm Card */
+.charm-card {
+  border-radius: 20px;
+  border: 1.5px solid #f0e8f0;
+  overflow: hidden;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  background: #ffffff;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.charm-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 24px 60px rgba(137, 75, 141, 0.15);
+}
+
+.charm-card__visual {
+  width: 100%;
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 6rem;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Fondo de color de acento por charm */
+.charm-card__visual img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.charm-card__emoji-fallback {
+  font-size: 6rem;
+  filter: drop-shadow(0 4px 16px rgba(0,0,0,0.15));
+}
+
+.charm-card__badge {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  background: rgba(255, 255, 255, 0.92);
+  border-radius: 50px;
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #002169;
+  backdrop-filter: blur(4px);
+}
+
+.charm-card__body {
+  padding: 22px 24px 28px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.charm-card__name {
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: #002169;
+  margin-bottom: 6px;
+}
+
+.charm-card__tagline {
+  font-size: 0.9rem;
+  color: #894b8d;
+  font-weight: 500;
+  margin-bottom: 12px;
+  font-style: italic;
+}
+
+.charm-card__details {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 20px;
+  flex: 1;
+}
+
+.charm-card__details li {
+  font-size: 0.82rem;
+  color: #6b7280;
+  padding: 4px 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.charm-card__details li::before {
+  content: '✓';
+  color: #894b8d;
+  font-weight: 700;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.charm-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid #f0e8f0;
+  padding-top: 18px;
+  margin-top: auto;
+}
+
+.charm-card__price {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: #002169;
+}
+
+.charm-card__price span {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #9ca3af;
+  margin-left: 2px;
+}
+
+.charm-card__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #25d366;
+  color: #ffffff;
+  border: none;
+  border-radius: 50px;
+  padding: 10px 18px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.charm-card__cta:hover {
+  background: #1da851;
+  color: #ffffff;
+  transform: scale(1.04);
+}
+
+/* Loading/Error states */
+.charms-catalog__loading {
+  text-align: center;
+  padding: 80px 20px;
+  color: #445374;
+  font-size: 1.1rem;
+}
+
+/* ─── CTA WHATSAPP ──────────────────────────────────────────── */
+.charms-cta {
+  background: linear-gradient(135deg, #894b8d 0%, #002169 100%);
+  padding: 120px 0;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.charms-cta::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 30% 70%, rgba(255, 190, 23, 0.15) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+.charms-cta__title {
+  font-size: clamp(2rem, 4.5vw, 3.5rem);
+  font-weight: 800;
+  color: #ffffff;
+  margin-bottom: 16px;
+  line-height: 1.2;
+}
+
+.charms-cta__sub {
+  font-size: 1.1rem;
+  color: rgba(255, 255, 255, 0.75);
+  max-width: 440px;
+  margin: 0 auto 44px;
+  line-height: 1.7;
+}
+
+.charms-cta__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  background: #25d366;
+  color: #ffffff;
+  border-radius: 60px;
+  padding: 18px 44px;
+  font-size: 1.15rem;
+  font-weight: 800;
+  text-decoration: none;
+  transition: all 0.25s ease;
+  box-shadow: 0 12px 40px rgba(37, 211, 102, 0.35);
+}
+
+.charms-cta__btn:hover {
+  background: #1da851;
+  color: #ffffff;
+  transform: translateY(-3px);
+  box-shadow: 0 20px 50px rgba(37, 211, 102, 0.45);
+}
+
+.charms-cta__btn svg {
+  width: 26px;
+  height: 26px;
+  fill: currentColor;
+}
+
+.charms-cta__note {
+  margin-top: 24px;
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+/* ─── RESPONSIVE ────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .charms-statement { padding: 80px 0; }
+  .charms-catalog { padding: 70px 0; }
+  .charms-cta { padding: 80px 0; }
+  .charms-scene__emoji { font-size: 7rem; }
+  .charm-card__visual { font-size: 4rem; }
+  .charm-card__emoji-fallback { font-size: 4rem; }
+}

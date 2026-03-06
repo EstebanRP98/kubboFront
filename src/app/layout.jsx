@@ -5,7 +5,9 @@ import "../assets/css/jquery-ui.css";
 import "../assets/css/default.css";
 import "../assets/css/animate.min.css";
 import "../assets/css/responsive.css";
-import "../assets/css/main.css";
+import "../assets/css/main.css"
+import "../assets/css/charms.css"
+import "../assets/css/muebles.css";
 import ApolloWrapper from '@/lib/apollo-provider'
 import { ProviderComponent } from "@/components/provider/Provider";
 import { Baloo_Bhaina_2, Plus_Jakarta_Sans } from "next/font/google";
