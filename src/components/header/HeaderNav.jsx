@@ -25,6 +25,12 @@ export const HeaderNav = () => {
           </li>
         </ul>
       </li>
+      <li className={pathname === "/charms" ? "active" : ""}>
+        <Link href="/charms">Charms</Link>
+      </li>
+      <li className={pathname.startsWith("/muebles") ? "active" : ""}>
+        <Link href="/muebles">Muebles</Link>
+      </li>
       <li
         className={`menu-item-has-children ${
           isActiveMenu(["/product", "/product/p-123"]) ? "active" : ""
