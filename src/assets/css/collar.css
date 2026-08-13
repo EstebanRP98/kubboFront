@@ -1,0 +1,754 @@
+/* ═══════════════════════════════════════════════════
+   COLLAR CONFIGURATOR — collar.css
+   Fiel al diseño Figma · palette #894b8d #002169 #ffbe17 #f9eadc
+   ═══════════════════════════════════════════════════ */
+
+@keyframes collar-sway { 0%,100%{transform:rotate(-2.5deg)} 50%{transform:rotate(2.5deg)} }
+@keyframes collar-spin  { to{transform:rotate(360deg)} }
+
+/* ── Page shell ──────────────────────────────────── */
+.collar-page {
+  min-height: 100vh;
+  background: #eae6ec;
+  padding: 40px 16px 80px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+/* ── Card (shared) ───────────────────────────────── */
+.collar-card {
+  width: 100%;
+  max-width: 390px;
+  background: #fff;
+  border-radius: 30px;
+  overflow: hidden;
+  box-shadow: 0 18px 50px rgba(14,16,75,.16);
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Card nav bar ────────────────────────────────── */
+.collar-nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid #f0ecf0;
+}
+.collar-nav__back {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #f7f4f7;
+  border: none;
+  cursor: pointer;
+  color: #894b8d;
+  font-size: 17px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.collar-nav__logo {
+  font-family: var(--tg-heading-font-family);
+  font-size: 20px;
+  color: #894b8d;
+}
+.collar-nav__step {
+  margin-left: auto;
+  font-size: 12px;
+  color: #9399a6;
+}
+
+/* ── Hero card (1a) ──────────────────────────────── */
+.collar-hero-visual {
+  height: 360px;
+  background: linear-gradient(170deg, #f9eadc 0%, #f7f4f7 100%);
+  position: relative;
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+}
+.collar-hero-visual__topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.collar-hero-visual__brand {
+  font-family: var(--tg-heading-font-family);
+  font-size: 22px;
+  color: #894b8d;
+}
+.collar-hero-visual__center {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.collar-hero-visual__circle {
+  width: 250px;
+  height: 250px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.collar-hero-visual__badge {
+  position: absolute;
+  top: -6px;
+  right: 2px;
+  background: #ffbe17;
+  color: #002169;
+  font-family: var(--tg-heading-font-family);
+  font-size: 13px;
+  padding: 5px 12px 3px;
+  border-radius: 100px;
+  transform: rotate(6deg);
+}
+
+/* ── Band (the collar strip) ─────────────────────── */
+.collar-band {
+  width: 100%;
+  border-radius: 13px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: inset 0 -4px 7px rgba(0,0,0,.28), inset 0 3px 5px rgba(255,255,255,.3);
+}
+.collar-band--hero   { height: 26px; width: 210px; }
+.collar-band--config { height: 26px; }
+.collar-band--summary{ height: 24px; }
+.collar-band__top,
+.collar-band__bot { flex: 1; }
+
+/* ── Items row (hanging charms/beads) ────────────── */
+.collar-items-row {
+  width: 100%;
+  min-height: 78px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 6px;
+  padding-top: 2px;
+  flex-wrap: wrap;
+}
+.collar-item-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.collar-item-ring {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 2px solid #c9a227;
+  flex: none;
+}
+.collar-item-hang {
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.collar-item-remove {
+  font-size: 11px;
+  color: #9399a6;
+  cursor: pointer;
+  padding: 2px 6px;
+  line-height: 1;
+  background: none;
+  border: none;
+}
+
+/* Charm shape */
+.collar-charm-outer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.collar-charm-img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  animation: collar-sway 3.4s ease-in-out infinite;
+}
+.collar-charm-fallback {
+  font-size: 1.4rem;
+  animation: collar-sway 3.4s ease-in-out infinite;
+}
+
+/* Letter bead */
+.collar-bead-outer {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 4px rgba(0,0,0,.2);
+  animation: collar-sway 3.2s ease-in-out infinite;
+}
+.collar-bead-char {
+  font-size: .72rem;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0,0,0,.3);
+}
+.collar-bead-outer--picker {
+  width: 36px;
+  height: 36px;
+  animation: none;
+  cursor: pointer;
+  transition: transform .15s;
+}
+.collar-bead-outer--picker:hover { transform: scale(1.1); }
+
+/* ── Letter color picker ─────────────────────────── */
+.collar-letter-picker {
+  background: #f7f4f7;
+  border-radius: 18px;
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.collar-letter-picker__beads {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.collar-letter-bead-wrap {
+  padding: 3px;
+  border-radius: 50%;
+  border: 2.5px solid transparent;
+  transition: border-color .15s, transform .15s;
+  cursor: pointer;
+}
+.collar-letter-bead-wrap--active {
+  border-color: #894b8d;
+  transform: translateY(-2px);
+}
+.collar-all-pill {
+  padding: 5px 13px;
+  border-radius: 100px;
+  border: 1.5px solid #efe9ef;
+  background: #fff;
+  color: #686677;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .15s, color .15s, border-color .15s;
+  margin-left: 4px;
+}
+.collar-all-pill--active {
+  background: #894b8d;
+  color: #fff;
+  border-color: #894b8d;
+}
+.collar-letter-picker__hint {
+  font-size: 12px;
+  color: #9399a6;
+  margin: 0;
+  line-height: 1.4;
+}
+.collar-palette {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+.collar-palette__dot {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0,0,0,.18);
+  transition: transform .15s, box-shadow .15s;
+  padding: 0;
+}
+.collar-palette__dot:hover {
+  transform: scale(1.18);
+  box-shadow: 0 2px 8px rgba(0,0,0,.28);
+}
+
+/* ── Preview section (inside config card) ────────── */
+.collar-preview-section {
+  background: linear-gradient(170deg, #f9eadc, #f7f4f7);
+  padding: 24px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+.collar-preview-empty {
+  font-size: 13px;
+  color: #9399a6;
+  padding-top: 24px;
+}
+.collar-preview-hint {
+  font-size: 11.5px;
+  color: #9399a6;
+  padding-top: 6px;
+}
+
+/* ── Config body ─────────────────────────────────── */
+.collar-config-body {
+  padding: 22px 20px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* ── Section label ───────────────────────────────── */
+.collar-section-label {
+  font-family: var(--tg-heading-font-family);
+  font-size: 19px;
+  color: #002169;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.collar-section-label__counter {
+  font-family: var(--tg-body-font-family);
+  font-size: 12px;
+  color: #686677;
+  font-weight: 400;
+}
+.collar-section-label__counter strong { color: #894b8d; }
+
+/* ── Color picker ────────────────────────────────── */
+.collar-color-grid {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.collar-color-option {
+  width: 72px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  cursor: pointer;
+  position: relative;
+}
+.collar-color-swatch {
+  height: 46px;
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  border: 2.5px solid transparent;
+  transition: border-color .15s;
+}
+.collar-color-option.active .collar-color-swatch {
+  border-color: #894b8d;
+  box-shadow: 0 0 0 3px rgba(137,75,141,.2);
+}
+.collar-color-swatch__top,
+.collar-color-swatch__bot { flex: 1; }
+.collar-color-name {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #002169;
+  text-align: center;
+  line-height: 1.2;
+}
+.collar-color-toggle {
+  align-self: flex-start;
+  font-size: 13px;
+  font-weight: 600;
+  color: #894b8d;
+  cursor: pointer;
+  border-bottom: 1px solid rgba(137,75,141,.35);
+  padding-bottom: 1px;
+  background: none;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+}
+
+/* ── Size picker ─────────────────────────────────── */
+.collar-size-row {
+  display: flex;
+  gap: 10px;
+}
+.collar-size-option {
+  flex: 1;
+  border: 1.5px solid #ccd2e1;
+  border-radius: 16px;
+  padding: 14px 8px;
+  background: #fff;
+  cursor: pointer;
+  text-align: center;
+  transition: border-color .15s, background .15s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.collar-size-option.active {
+  border-color: #894b8d;
+  background: rgba(137,75,141,.06);
+}
+.collar-size-option__key {
+  font-family: var(--tg-heading-font-family);
+  font-size: 20px;
+  line-height: 1;
+  color: #002169;
+}
+.collar-size-option__range {
+  font-size: 11px;
+  color: #686677;
+}
+
+/* ── Charm picker ────────────────────────────────── */
+.collar-charm-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.collar-charm-card {
+  width: 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 10px 6px 8px;
+  border: 1.5px solid #efe9ef;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+  position: relative;
+}
+.collar-charm-card:hover { border-color: #cab9ed; }
+.collar-charm-card.active {
+  border-color: #894b8d;
+  background: rgba(137,75,141,.05);
+}
+.collar-charm-card.disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+.collar-charm-card__name {
+  font-size: 11.5px;
+  color: #445374;
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.2;
+}
+.collar-charm-card__add {
+  font-size: 16px;
+  color: #894b8d;
+  line-height: .8;
+}
+.collar-charm-card__check {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 16px;
+  height: 16px;
+  background: #894b8d;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Expanded charm panel */
+.collar-charm-panel {
+  background: #faf8fa;
+  border: 1px solid #efe9ef;
+  border-radius: 20px;
+  padding: 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.collar-charm-group-label {
+  font-family: var(--tg-heading-font-family);
+  font-size: 16px;
+  color: #894b8d;
+  margin-bottom: 10px;
+}
+.collar-charm-max-msg {
+  font-size: 12px;
+  color: #ed1730;
+}
+.collar-charm-category-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #445374;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  padding: 6px 0 2px;
+}
+
+/* ── Name input ──────────────────────────────────── */
+.collar-name-input {
+  width: 100%;
+  border: 1.5px solid #ccd2e1;
+  border-radius: 100px;
+  padding: 14px 20px;
+  font-size: 15px;
+  color: #002169;
+  background: #fff;
+  outline: none;
+  transition: border-color .15s;
+  font-family: var(--tg-body-font-family);
+}
+.collar-name-input:focus { border-color: #894b8d; }
+.collar-name-hint {
+  font-size: 12px;
+  color: #9399a6;
+}
+
+/* ── Order panel ─────────────────────────────────── */
+.collar-order-panel {
+  background: #faf8fa;
+  border: 1px solid #efe9ef;
+  border-radius: 20px;
+  padding: 14px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.collar-order-panel__empty {
+  border: 1.5px dashed #ccd2e1;
+  border-radius: 20px;
+  padding: 20px;
+  text-align: center;
+  font-size: 13px;
+  color: #9399a6;
+}
+.collar-order-scroll {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+.collar-order-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  padding: 8px 6px;
+  border: 1.5px solid #efe9ef;
+  border-radius: 14px;
+  background: #fff;
+  cursor: grab;
+  min-width: 52px;
+}
+.collar-order-item__drag {
+  font-size: 10px;
+  color: #c2bcc4;
+  letter-spacing: 1px;
+  line-height: 1;
+}
+.collar-order-hint {
+  font-size: 12px;
+  color: #9399a6;
+  line-height: 1.5;
+}
+
+/* ── Price box ───────────────────────────────────── */
+.collar-price-box {
+  background: #f9eadc;
+  border-radius: 22px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.collar-price-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  color: #445374;
+}
+.collar-price-divider {
+  height: 1px;
+  background: rgba(137,75,141,.18);
+  margin: 3px 0;
+}
+.collar-price-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.collar-price-total__label {
+  font-family: var(--tg-heading-font-family);
+  font-size: 20px;
+  color: #002169;
+}
+.collar-price-total__amount {
+  font-family: var(--tg-heading-font-family);
+  font-size: 28px;
+  color: #894b8d;
+}
+
+/* ── Pill button ─────────────────────────────────── */
+.collar-btn {
+  background: #894b8d;
+  color: #fff;
+  border: none;
+  border-radius: 100px;
+  padding: 19px 30px 16px;
+  font-family: var(--tg-heading-font-family);
+  font-size: 19px;
+  cursor: pointer;
+  width: 100%;
+  transition: background .3s;
+}
+.collar-btn:hover:not(:disabled) { background: #002169; }
+.collar-btn:disabled { opacity: .5; cursor: not-allowed; }
+.collar-btn--wa {
+  background: #25d366;
+}
+.collar-btn--wa:hover:not(:disabled) { background: #1eb457; }
+.collar-btn-note {
+  text-align: center;
+  font-size: 12.5px;
+  color: #9399a6;
+  line-height: 1.5;
+}
+
+/* ── Hero content (below visual) ─────────────────── */
+.collar-hero-body {
+  padding: 28px 26px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.collar-hero-body__title {
+  font-family: var(--tg-heading-font-family);
+  font-size: 38px;
+  line-height: 1.05;
+  color: #002169;
+  margin: 0;
+}
+.collar-hero-body__desc {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.65;
+  color: #445374;
+}
+.collar-hero-pricing {
+  display: flex;
+  gap: 18px;
+  padding: 4px 0 2px;
+}
+.collar-hero-pricing__divider {
+  width: 1px;
+  background: #e3dde4;
+}
+.collar-hero-pricing__item {}
+.collar-hero-pricing__amount {
+  font-family: var(--tg-heading-font-family);
+  font-size: 24px;
+  color: #894b8d;
+  display: block;
+}
+.collar-hero-pricing__label {
+  font-size: 12px;
+  color: #686677;
+  display: block;
+}
+.collar-hero-body__note {
+  text-align: center;
+  font-size: 12.5px;
+  color: #9399a6;
+}
+
+/* ── Error msg ───────────────────────────────────── */
+.collar-error {
+  font-size: 12.5px;
+  color: #ed1730;
+  text-align: center;
+}
+
+/* ── Summary card (1c) ───────────────────────────── */
+.collar-summary-body {
+  padding: 26px 22px 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.collar-summary-title {
+  font-family: var(--tg-heading-font-family);
+  font-size: 32px;
+  line-height: 1.1;
+  color: #002169;
+  margin: 0;
+}
+.collar-summary-preview {
+  background: linear-gradient(170deg, #f9eadc, #f7f4f7);
+  border-radius: 24px;
+  padding: 22px 18px 26px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.collar-summary-details {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.collar-summary-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14.5px;
+}
+.collar-summary-row__label { color: #686677; }
+.collar-summary-row__value { font-weight: 600; color: #002169; }
+.collar-summary-price-box {
+  background: #f7f4f7;
+  border-radius: 22px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.collar-summary-code-note {
+  text-align: center;
+  font-size: 12px;
+  color: #9399a6;
+  line-height: 1.5;
+}
+.collar-summary-code-note strong { color: #894b8d; }
+
+/* ── Expires note ────────────────────────────────── */
+.collar-expires-note {
+  background: #f9eadc;
+  border-radius: 14px;
+  padding: 12px 16px;
+  font-size: 12.5px;
+  color: #686677;
+  text-align: center;
+  line-height: 1.5;
+}
+
+/* ── Loading ─────────────────────────────────────── */
+.collar-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 60px 20px;
+  color: #894b8d;
+  font-size: 14px;
+}
+.collar-loading__spinner {
+  width: 36px;
+  height: 36px;
+  border: 3px solid #cab9ed;
+  border-top-color: #894b8d;
+  border-radius: 50%;
+  animation: collar-spin .7s linear infinite;
+}
