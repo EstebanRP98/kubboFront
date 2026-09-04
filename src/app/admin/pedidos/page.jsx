@@ -4,7 +4,10 @@ import React, { useState } from 'react'
 import { useQuery, useMutation } from '@apollo/client'
 import AdminLayout from '@/components/admin/AdminLayout'
 import AdminAuthGuard from '@/components/admin/AdminAuthGuard'
-import { GET_PENDING_ORDERS, GET_CONFIRMED_ORDERS, CONFIRM_ORDER, DELETE_DRAFT_ORDER } from '@/lib/adminQueries'
+import {
+  GET_PENDING_ORDERS, GET_CONFIRMED_ORDERS, CONFIRM_ORDER, DELETE_DRAFT_ORDER,
+  GET_PENDING_MUEBLE_ORDERS, GET_CONFIRMED_MUEBLE_ORDERS, CONFIRM_MUEBLE_ORDER, DELETE_DRAFT_MUEBLE_ORDER,
+} from '@/lib/adminQueries'
 import { useAdminContext } from '@/lib/useAdminContext'
 
 function timeLeft(expiresAt) {
@@ -112,6 +115,31 @@ function BraidPreviewLarge({ collarColor, degTop, items }) {
   )
 }
 
+// ── Mueble helpers ────────────────────────────────────────────────
+function muebleOrderDesc(order) {
+  return [
+    order.wallType?.name,
+    `${order.widthCm}×${order.heightCm} cm`,
+    order.wallFinish?.name,
+  ].filter(Boolean).join(' · ')
+}
+
+function MuebleItemsList({ items }) {
+  if (!items?.length) return <span style={{ color: '#9399a6', fontSize: 12 }}>—</span>
+  const counts = new Map()
+  items.forEach(i => counts.set(i.name, (counts.get(i.name) || 0) + 1))
+  return (
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 8px', alignItems: 'center' }}>
+      {[...counts.entries()].map(([name, n], i) => (
+        <span key={i} style={{ fontSize: 12, color: '#686677' }}>
+          {i > 0 && <span style={{ color: '#d0ccd8', marginRight: 2 }}>·</span>}
+          {n}× {name}
+        </span>
+      ))}
+    </div>
+  )
+}
+
 function SnapshotLightbox({ item, onClose }) {
   if (!item) return null
   return (
@@ -133,6 +161,7 @@ function SnapshotLightbox({ item, onClose }) {
 
 export default function AdminPedidosPage() {
   const adminContext = useAdminContext()
+  const [productType, setProductType] = useState('collar') // collar | mueble
   const [tab, setTab]       = useState('pending')
   const [notes, setNotes]   = useState({})
   const [success, setSuccess] = useState('')
@@ -141,12 +170,18 @@ export default function AdminPedidosPage() {
 
   const { data: pendingData,   refetch: refetchPending   } = useQuery(GET_PENDING_ORDERS,   { context: adminContext })
   const { data: confirmedData, refetch: refetchConfirmed } = useQuery(GET_CONFIRMED_ORDERS, { context: adminContext })
+  const { data: pendingMuebleData,   refetch: refetchPendingMueble   } = useQuery(GET_PENDING_MUEBLE_ORDERS,   { context: adminContext })
+  const { data: confirmedMuebleData, refetch: refetchConfirmedMueble } = useQuery(GET_CONFIRMED_MUEBLE_ORDERS, { context: adminContext })
 
   const [confirmOrder, { loading: confirming }] = useMutation(CONFIRM_ORDER,    { context: adminContext })
   const [deleteDraft]                           = useMutation(DELETE_DRAFT_ORDER, { context: adminContext })
+  const [confirmMuebleOrder, { loading: confirmingMueble }] = useMutation(CONFIRM_MUEBLE_ORDER,    { context: adminContext })
+  const [deleteDraftMueble]                                 = useMutation(DELETE_DRAFT_MUEBLE_ORDER, { context: adminContext })
 
   const pending   = pendingData?.adminPendingOrders   || []
   const confirmed = confirmedData?.adminConfirmedOrders || []
+  const pendingMueble   = pendingMuebleData?.adminPendingMuebleOrders   || []
+  const confirmedMueble = confirmedMuebleData?.adminConfirmedMuebleOrders || []
 
   const notify = (msg, isErr = false) => {
     if (isErr) { setError(msg); setTimeout(() => setError(''), 5000) }
@@ -167,6 +202,20 @@ export default function AdminPedidosPage() {
     refetchPending()
   }
 
+  const handleConfirmMueble = async (code) => {
+    try {
+      await confirmMuebleOrder({ variables: { code, adminNotes: notes[code] || '' } })
+      notify(`Pedido ${code} confirmado.`)
+      refetchPendingMueble(); refetchConfirmedMueble()
+    } catch (err) { notify(err.message, true) }
+  }
+
+  const handleDeleteMueble = async (code) => {
+    if (!confirm(`¿Eliminar pedido ${code}?`)) return
+    await deleteDraftMueble({ variables: { code } })
+    refetchPendingMueble()
+  }
+
   return (
     <AdminAuthGuard>
       <AdminLayout>
@@ -179,24 +228,166 @@ export default function AdminPedidosPage() {
         {error   && <div className="adm-alert adm-alert--error">{error}</div>}
         {success && <div className="adm-alert adm-alert--success">{success}</div>}
 
+        {/* Producto */}
+        <div className="adm-tabs">
+          <button
+            className={`adm-tab ${productType === 'collar' ? 'adm-tab--active' : ''}`}
+            onClick={() => setProductType('collar')}
+          >
+            Collares
+          </button>
+          <button
+            className={`adm-tab ${productType === 'mueble' ? 'adm-tab--active' : ''}`}
+            onClick={() => setProductType('mueble')}
+          >
+            Muebles
+          </button>
+        </div>
+
         {/* Tabs */}
         <div className="adm-tabs">
           <button
             className={`adm-tab ${tab === 'pending'   ? 'adm-tab--active' : ''}`}
             onClick={() => setTab('pending')}
           >
-            Pendientes · {pending.length}
+            Pendientes · {productType === 'collar' ? pending.length : pendingMueble.length}
           </button>
           <button
             className={`adm-tab ${tab === 'confirmed' ? 'adm-tab--active' : ''}`}
             onClick={() => setTab('confirmed')}
           >
-            Confirmados · {confirmed.length}
+            Confirmados · {productType === 'collar' ? confirmed.length : confirmedMueble.length}
           </button>
         </div>
 
+        {/* ── Mueble: Pending ── */}
+        {productType === 'mueble' && tab === 'pending' && (
+          pendingMueble.length === 0
+            ? <div className="adm-empty">No hay pedidos pendientes. 🎉</div>
+            : (
+              <div className="adm-orders-list">
+                {pendingMueble.map(order => {
+                  const exp = timeLeft(order.expiresAt)
+                  return (
+                    <div key={order.id} className="adm-order-card">
+                      {/* Snapshot como preview principal */}
+                      {order.snapshotImageUrl ? (
+                        <img
+                          src={order.snapshotImageUrl}
+                          alt="snapshot"
+                          className="adm-order-snapshot adm-order-snapshot--clickable"
+                          onClick={() => setLightbox({ url: order.snapshotImageUrl, code: order.code })}
+                        />
+                      ) : (
+                        <div className="adm-order-preview" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#9399a6', fontSize: 12 }}>
+                          sin foto
+                        </div>
+                      )}
+
+                      {/* Info */}
+                      <div className="adm-order-info">
+                        <span className="adm-order-code">{order.code}</span>
+                        <span className="adm-order-desc">{muebleOrderDesc(order)}</span>
+                        <MuebleItemsList items={order.items} />
+                        <span className="adm-order-date">
+                          Creado {new Date(order.createdAt).toLocaleDateString('es-EC')}
+                        </span>
+                      </div>
+
+                      {/* Expiry */}
+                      <div className="adm-order-expiry">
+                        <span className="adm-order-expiry__label">Expira en</span>
+                        <span className={`adm-order-expiry__time ${exp.urgent ? 'adm-order-expiry__time--urgent' : ''}`}>
+                          {exp.text}
+                        </span>
+                        <div className="adm-order-expiry__bar-bg">
+                          <div
+                            className={`adm-order-expiry__bar-fill ${exp.urgent ? 'adm-order-expiry__bar-fill--urgent' : ''}`}
+                            style={{ width: `${exp.pct}%` }}
+                          />
+                        </div>
+                      </div>
+
+                      {/* Total */}
+                      <span className="adm-order-total">${order.totalPrice?.toFixed(2)}</span>
+
+                      {/* Notes + actions */}
+                      <div className="adm-order-actions">
+                        <input
+                          className="adm-notes-input"
+                          placeholder="Notas..."
+                          value={notes[order.code] || ''}
+                          onChange={e => setNotes(n => ({ ...n, [order.code]: e.target.value }))}
+                        />
+                        <button
+                          className="adm-btn adm-btn--md adm-btn--success"
+                          onClick={() => handleConfirmMueble(order.code)}
+                          disabled={confirmingMueble}
+                        >
+                          ✓ Confirmar
+                        </button>
+                        <button
+                          className="adm-btn adm-btn--md adm-btn--danger"
+                          onClick={() => handleDeleteMueble(order.code)}
+                        >
+                          🗑
+                        </button>
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            )
+        )}
+
+        {/* ── Mueble: Confirmed ── */}
+        {productType === 'mueble' && tab === 'confirmed' && (
+          confirmedMueble.length === 0
+            ? <div className="adm-empty">No hay pedidos confirmados todavía.</div>
+            : (
+              <div className="adm-table-wrap">
+                <div className="adm-table-header">
+                  <span>Código</span>
+                  <span>Pared</span>
+                  <span>Vista</span>
+                  <span>Confirmado</span>
+                  <span>Total</span>
+                </div>
+                {confirmedMueble.map(order => {
+                  const snap = order.muebleSnapshot ? (() => { try { return JSON.parse(order.muebleSnapshot) } catch { return null } })() : null
+                  return (
+                    <div key={order.id} className="adm-table-row">
+                      <span className="adm-table-code">{order.code}</span>
+                      <span className="adm-table-desc" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                        <span style={{ fontWeight: 600, color: '#002169', fontSize: 13 }}>
+                          {[snap?.wallType?.name, snap?.wallFinish?.name].filter(Boolean).join(' · ') || '—'}
+                        </span>
+                        <MuebleItemsList items={snap?.items} />
+                      </span>
+                      <span>
+                        {order.snapshotImageUrl
+                          ? <img
+                              src={order.snapshotImageUrl}
+                              alt="snapshot"
+                              className="adm-order-snapshot adm-order-snapshot--clickable"
+                              onClick={() => setLightbox({ url: order.snapshotImageUrl, code: order.code })}
+                            />
+                          : <span style={{ color: '#9399a6', fontSize: 13 }}>sin foto</span>
+                        }
+                      </span>
+                      <span className="adm-table-date">
+                        {new Date(order.confirmedAt).toLocaleDateString('es-EC')}
+                      </span>
+                      <span className="adm-table-total">${order.totalPrice?.toFixed(2)}</span>
+                    </div>
+                  )
+                })}
+              </div>
+            )
+        )}
+
         {/* ── Pending ── */}
-        {tab === 'pending' && (
+        {productType === 'collar' && tab === 'pending' && (
           pending.length === 0
             ? <div className="adm-empty">No hay pedidos pendientes. 🎉</div>
             : (
@@ -306,7 +497,7 @@ export default function AdminPedidosPage() {
         )}
 
         {/* ── Confirmed ── */}
-        {tab === 'confirmed' && (
+        {productType === 'collar' && tab === 'confirmed' && (
           confirmed.length === 0
             ? <div className="adm-empty">No hay pedidos confirmados todavía.</div>
             : (

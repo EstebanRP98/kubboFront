@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="58" viewBox="0 0 120 58">
+  <defs>
+    <pattern id="b" width="120" height="58" patternUnits="userSpaceOnUse">
+      <rect width="120" height="58" fill="#b4674c"></rect>
+      <g fill="#e8dccf">
+        <rect x="0" y="0" width="120" height="3"></rect>
+        <rect x="0" y="29" width="120" height="3"></rect>
+        <rect x="0" y="3" width="3" height="26"></rect>
+        <rect x="60" y="3" width="3" height="26"></rect>
+        <rect x="30" y="32" width="3" height="26"></rect>
+        <rect x="90" y="32" width="3" height="26"></rect>
+      </g>
+      <g fill="#a75c43">
+        <rect x="4" y="4" width="54" height="4"></rect>
+        <rect x="34" y="33" width="54" height="4"></rect>
+        <rect x="64" y="4" width="54" height="4"></rect>
+      </g>
+    </pattern>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#b)"></rect>
+</svg>

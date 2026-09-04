@@ -9,6 +9,7 @@ import "../assets/css/main.css"
 import "../assets/css/charms.css"
 import "../assets/css/muebles.css";
 import "../assets/css/collar.css";
+import "../assets/css/mueble.css";
 import "../assets/css/admin.css";
 import ApolloWrapper from '@/lib/apollo-provider'
 import { ProviderComponent } from "@/components/provider/Provider";

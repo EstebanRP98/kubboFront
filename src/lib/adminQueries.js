@@ -150,3 +150,115 @@ export const SET_CHARM_CATEGORY_AVAILABLE = gql`
     }
   }
 `
+
+// ── Mueble: pedidos ──────────────────────────────────────────────
+export const GET_PENDING_MUEBLE_ORDERS = gql`
+  query GetPendingMuebleOrders {
+    adminPendingMuebleOrders {
+      id code widthCm heightCm totalPrice snapshotImageUrl status expiresAt createdAt
+      wallType { key name }
+      wallFinish { key name kind colorHex textureUrl }
+      items { designKey name glbUrl xCm yCm price }
+    }
+  }
+`
+
+export const GET_CONFIRMED_MUEBLE_ORDERS = gql`
+  query GetConfirmedMuebleOrders {
+    adminConfirmedMuebleOrders {
+      id code totalPrice snapshotImageUrl adminNotes itemsDescription confirmedAt muebleSnapshot
+    }
+  }
+`
+
+export const CONFIRM_MUEBLE_ORDER = gql`
+  mutation ConfirmMuebleOrder($code: String!, $adminNotes: String) {
+    confirmMuebleOrder(code: $code, adminNotes: $adminNotes) {
+      id code confirmedAt
+    }
+  }
+`
+
+export const DELETE_DRAFT_MUEBLE_ORDER = gql`
+  mutation DeleteDraftMuebleOrder($code: String!) {
+    deleteDraftMuebleOrder(code: $code)
+  }
+`
+
+// ── Mueble: catálogo ──────────────────────────────────────────────
+export const GET_ADMIN_MUEBLE_CATALOG = gql`
+  query GetAdminMuebleCatalog {
+    adminWallTypes {
+      id key name illustrationUrl defaultWidthCm defaultHeightCm available order
+    }
+    adminWallFinishes {
+      id key name kind colorHex textureUrl available order
+    }
+    adminFurnitureDesigns {
+      id key name glbUrl thumbnailUrl widthCm heightCm depthCm price available order
+    }
+  }
+`
+
+export const CREATE_WALL_TYPE = gql`
+  mutation CreateWallType($input: WallTypeInput!) {
+    createWallType(input: $input) { id key name }
+  }
+`
+export const UPDATE_WALL_TYPE = gql`
+  mutation UpdateWallType($id: ID!, $input: WallTypeInput!) {
+    updateWallType(id: $id, input: $input) { id key name }
+  }
+`
+export const DELETE_WALL_TYPE = gql`
+  mutation DeleteWallType($id: ID!) { deleteWallType(id: $id) }
+`
+
+export const CREATE_WALL_FINISH = gql`
+  mutation CreateWallFinish($input: WallFinishInput!) {
+    createWallFinish(input: $input) { id key name kind colorHex textureUrl }
+  }
+`
+export const UPDATE_WALL_FINISH = gql`
+  mutation UpdateWallFinish($id: ID!, $input: WallFinishInput!) {
+    updateWallFinish(id: $id, input: $input) { id key name kind colorHex textureUrl }
+  }
+`
+export const DELETE_WALL_FINISH = gql`
+  mutation DeleteWallFinish($id: ID!) { deleteWallFinish(id: $id) }
+`
+export const GET_WALL_FINISH_TEXTURE_UPLOAD_URL = gql`
+  mutation GetWallFinishTextureUploadUrl($filename: String!, $contentType: String!) {
+    getWallFinishTextureUploadUrl(filename: $filename, contentType: $contentType) {
+      uploadUrl publicUrl key
+    }
+  }
+`
+
+export const CREATE_FURNITURE_DESIGN = gql`
+  mutation CreateFurnitureDesign($input: FurnitureDesignInput!) {
+    createFurnitureDesign(input: $input) { id key name glbUrl thumbnailUrl }
+  }
+`
+export const UPDATE_FURNITURE_DESIGN = gql`
+  mutation UpdateFurnitureDesign($id: ID!, $input: FurnitureDesignInput!) {
+    updateFurnitureDesign(id: $id, input: $input) { id key name glbUrl thumbnailUrl }
+  }
+`
+export const DELETE_FURNITURE_DESIGN = gql`
+  mutation DeleteFurnitureDesign($id: ID!) { deleteFurnitureDesign(id: $id) }
+`
+export const GET_FURNITURE_GLB_UPLOAD_URL = gql`
+  mutation GetFurnitureGlbUploadUrl($filename: String!, $contentType: String!) {
+    getFurnitureGlbUploadUrl(filename: $filename, contentType: $contentType) {
+      uploadUrl publicUrl key
+    }
+  }
+`
+export const GET_FURNITURE_THUMBNAIL_UPLOAD_URL = gql`
+  mutation GetFurnitureThumbnailUploadUrl($filename: String!, $contentType: String!) {
+    getFurnitureThumbnailUploadUrl(filename: $filename, contentType: $contentType) {
+      uploadUrl publicUrl key
+    }
+  }
+`

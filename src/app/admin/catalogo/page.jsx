@@ -13,7 +13,13 @@ import {
   GET_CHARM_UPLOAD_URL,
   CREATE_CHARM_CATEGORY, RENAME_CHARM_CATEGORY, DELETE_CHARM_CATEGORY,
   SET_COLLAR_CHARM_AVAILABLE, SET_CHARM_CATEGORY_AVAILABLE,
+  GET_ADMIN_MUEBLE_CATALOG,
+  CREATE_WALL_TYPE, UPDATE_WALL_TYPE, DELETE_WALL_TYPE,
+  CREATE_WALL_FINISH, UPDATE_WALL_FINISH, DELETE_WALL_FINISH, GET_WALL_FINISH_TEXTURE_UPLOAD_URL,
+  CREATE_FURNITURE_DESIGN, UPDATE_FURNITURE_DESIGN, DELETE_FURNITURE_DESIGN,
+  GET_FURNITURE_GLB_UPLOAD_URL, GET_FURNITURE_THUMBNAIL_UPLOAD_URL,
 } from '@/lib/adminQueries'
+import MuebleCatalogSection from '@/components/admin/MuebleCatalogSection'
 import { useAdminContext } from '@/lib/useAdminContext'
 
 
@@ -157,6 +163,7 @@ function ColorForm({ form, setForm, onSave, onCancel, isEdit }) {
 
 export default function AdminCatalogoPage() {
   const adminContext = useAdminContext()
+  const [section, setSection] = useState('collar') // collar | mueble
   const [success, setSuccess] = useState('')
   const [error, setError]     = useState('')
 
@@ -338,9 +345,23 @@ export default function AdminCatalogoPage() {
             <h2 className="adm-page-title">Catálogo</h2>
             <p className="adm-page-subtitle">Lo que el cliente puede elegir en el configurador.</p>
           </div>
-          <button className="adm-btn adm-btn--md" onClick={savePricing}>Guardar precios</button>
+          {section === 'collar' && (
+            <button className="adm-btn adm-btn--md" onClick={savePricing}>Guardar precios</button>
+          )}
         </div>
 
+        <div className="adm-tabs">
+          <button className={`adm-tab ${section === 'collar' ? 'adm-tab--active' : ''}`} onClick={() => setSection('collar')}>
+            Collares
+          </button>
+          <button className={`adm-tab ${section === 'mueble' ? 'adm-tab--active' : ''}`} onClick={() => setSection('mueble')}>
+            Muebles
+          </button>
+        </div>
+
+        {section === 'mueble' && <MuebleCatalogSection />}
+
+        {section === 'collar' && <>
         {queryLoading && <div className="adm-alert" style={{ background: '#f0f4ff', color: '#002169' }}>Cargando catálogo...</div>}
         {queryError   && <div className="adm-alert adm-alert--error">Error cargando datos: {queryError.message}</div>}
         {error   && <div className="adm-alert adm-alert--error">{error}</div>}
@@ -688,6 +709,7 @@ export default function AdminCatalogoPage() {
 
           </div>
         </div>
+        </>}
       </AdminLayout>
     </AdminAuthGuard>
   )
