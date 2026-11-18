@@ -113,6 +113,9 @@ function AmbientStep({ ambients, selectedKey, onSelect, onBack, onNext }) {
             </div>
           ))}
         </div>
+        {ambients.length === 0 && (
+          <span className="mueble-hint-text">Aún no hay ambientes disponibles. Vuelve a intentarlo en un momento.</span>
+        )}
         <button className="mueble-btn" onClick={onNext} disabled={!selectedKey}>Continuar</button>
       </div>
     </div>
