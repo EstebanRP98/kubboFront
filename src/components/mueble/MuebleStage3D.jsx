@@ -107,6 +107,8 @@ function FurniturePiece({ item, design, position, rotationY = 0, centered, drag,
     <group position={position} rotation={[0, rotationY, 0]}>
       <group
         onPointerDown={e => onPointerDown(e, item)}
+        // el clic no debe llegar a la pared de atrás (la pared quita la selección)
+        onClick={e => e.stopPropagation()}
         scale={isDragging ? 1.05 : 1}
       >
         {/* Caja invisible del tamaño real del mueble — es la zona de agarre real.
@@ -480,6 +482,9 @@ function Scene({
         const savedPos = camera.position.clone()
         const savedTarget = c ? c.target.clone() : new THREE.Vector3()
         const out = []
+        // JPEG no tiene transparencia: sin fondo la foto saldría negra
+        const savedBg = scene.background
+        if (!savedBg) scene.background = new THREE.Color('#f5ece7')
         for (const v of views) {
           const p = poseFor(v.type === 'wall' ? v.index : null)
           camera.position.copy(p.pos)
@@ -487,8 +492,10 @@ function Scene({
           camera.updateMatrixWorld()
           applyWallVisibility()
           gl.render(scene, camera)
-          out.push({ ...v, dataUrl: gl.domElement.toDataURL('image/png') })
+          // JPEG: se codifica y sube mucho más rápido que PNG
+          out.push({ ...v, dataUrl: gl.domElement.toDataURL('image/jpeg', 0.85) })
         }
+        scene.background = savedBg
         camera.position.copy(savedPos)
         if (c) { c.target.copy(savedTarget); c.update() }
         applyWallVisibility()

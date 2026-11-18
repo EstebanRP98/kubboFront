@@ -547,11 +547,11 @@ export default function MuebleConfigurator() {
   // ── Pedido ──
   const uploadShot = async (dataUrl, name) => {
     const blob = await (await fetch(dataUrl)).blob()
-    const filename = `drafts/mueble-snapshots/tmp_${Date.now()}_${name}.png`
-    const { data: urlData } = await getUploadUrl({ variables: { filename, contentType: 'image/png' } })
+    const filename = `drafts/mueble-snapshots/tmp_${Date.now()}_${name}.jpg`
+    const { data: urlData } = await getUploadUrl({ variables: { filename, contentType: 'image/jpeg' } })
     if (!urlData?.getMuebleUploadUrl) return ''
     const res = await fetch(urlData.getMuebleUploadUrl.uploadUrl, {
-      method: 'PUT', body: blob, headers: { 'Content-Type': 'image/png' },
+      method: 'PUT', body: blob, headers: { 'Content-Type': 'image/jpeg' },
     })
     return res.ok ? urlData.getMuebleUploadUrl.key : ''
   }
@@ -568,19 +568,21 @@ export default function MuebleConfigurator() {
       let snapshotKey = ''
       const wallSnapshots = []
       try {
+        // deja pintar "Procesando..." antes de tomar las fotos (la captura bloquea un momento)
+        await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)))
         const wallsWithItems = [...new Set(items.filter(i => i.mount !== 'floor').map(i => i.wallIndex))].sort((a, b) => a - b)
         const shots = stageApiRef.current?.capture([
           { type: 'overview' },
           ...wallsWithItems.map(index => ({ type: 'wall', index })),
         ]) || []
-        for (const s of shots) {
-          try {
-            const key = await uploadShot(s.dataUrl, s.type === 'wall' ? `p${s.index + 1}` : 'general')
-            if (!key) continue
-            if (s.type === 'overview') snapshotKey = key
-            else wallSnapshots.push({ wallIndex: s.index, url: key })
-          } catch { /* foto opcional */ }
-        }
+        // todas las fotos se suben a la vez, no una tras otra
+        const keys = await Promise.all(shots.map(s =>
+          uploadShot(s.dataUrl, s.type === 'wall' ? `p${s.index + 1}` : 'general').catch(() => '')))
+        shots.forEach((s, i) => {
+          if (!keys[i]) return
+          if (s.type === 'overview') snapshotKey = keys[i]
+          else wallSnapshots.push({ wallIndex: s.index, url: keys[i] })
+        })
       } catch { /* fotos opcionales */ }
 
       const payloadItems = items.map(it => (it.mount === 'floor'
