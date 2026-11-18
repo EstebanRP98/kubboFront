@@ -48,19 +48,44 @@ export default function MuebleSummaryView({ code, onBack }) {
         <div className="mueble-nav">
           <button className="mueble-nav__back" onClick={handleBack}>←</button>
           <span className="mueble-nav__logo">MyKubbo</span>
-          <span className="mueble-nav__step">Paso 4 de 4</span>
+          <span className="mueble-nav__step">{order.space ? 'Paso 5 de 5' : 'Paso 4 de 4'}</span>
         </div>
 
         <div className="mueble-step-body">
-          <h3 className="mueble-step-title">Así quedaría en tu pared</h3>
+          <h3 className="mueble-step-title">{order.space ? 'Así quedaría en tu espacio' : 'Así quedaría en tu pared'}</h3>
 
           {order.snapshotImageUrl && (
             <img src={order.snapshotImageUrl} alt="Tu diseño" className="mueble-summary-snapshot" />
           )}
+          {order.wallSnapshots?.length > 0 && (
+            <div className="mueble-summary-walls">
+              {order.wallSnapshots.map(ws => (
+                <figure key={ws.wallIndex}>
+                  <img src={ws.url} alt={`Pared ${ws.wallIndex + 1}`} />
+                  <figcaption>Pared {ws.wallIndex + 1}</figcaption>
+                </figure>
+              ))}
+            </div>
+          )}
 
           <div className="mueble-panel-summary mueble-panel-summary--static">
-            <div className="mueble-summary-row"><span>Pared</span><span>{order.wallType?.name} · {order.widthCm}×{order.heightCm} cm</span></div>
-            <div className="mueble-summary-row"><span>Acabado</span><span>{order.wallFinish?.name}</span></div>
+            {order.space ? (
+              <>
+                <div className="mueble-summary-row"><span>Espacio</span><span>{order.space.ambient?.name} · {order.space.layout?.name}</span></div>
+                <div className="mueble-summary-row"><span>Alto</span><span>{Math.round(order.space.heightCm)} cm</span></div>
+                {(order.space.walls || []).map(w => (
+                  <div key={w.index} className="mueble-summary-row">
+                    <span>{w.label}</span><span>{Math.round(w.lengthCm)} cm · {w.finish?.name}</span>
+                  </div>
+                ))}
+                <div className="mueble-summary-row"><span>Piso</span><span>{order.space.floorFinish?.name}</span></div>
+              </>
+            ) : (
+              <>
+                <div className="mueble-summary-row"><span>Pared</span><span>{order.wallType?.name} · {order.widthCm}×{order.heightCm} cm</span></div>
+                <div className="mueble-summary-row"><span>Acabado</span><span>{order.wallFinish?.name}</span></div>
+              </>
+            )}
             <div className="mueble-summary-divider" />
             {[...counts.entries()].map(([name, n]) => {
               const price = order.items.find(i => i.name === name)?.price || 0

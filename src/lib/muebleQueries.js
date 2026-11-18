@@ -2,16 +2,33 @@ import { gql } from '@apollo/client'
 
 export const GET_MUEBLE_CONFIG = gql`
   query GetMuebleConfig {
+    ambients {
+      id key name outdoor defaultHeightCm defaultWallFinishKey defaultFloorFinishKey illustrationUrl available order
+    }
     wallTypes {
-      id key name illustrationUrl defaultWidthCm defaultHeightCm available order
+      id key name shape defaultLengthsCm ambients illustrationUrl defaultWidthCm defaultHeightCm available order
     }
     wallFinishes {
-      id key name kind colorHex textureUrl available order
+      id key name kind colorHex textureUrl scope available order
+    }
+    floorFinishes {
+      id key name kind colorHex textureUrl scope available order
     }
     furnitureDesigns {
-      id key name glbUrl thumbnailUrl widthCm heightCm depthCm price available order
+      id key name glbUrl thumbnailUrl widthCm heightCm depthCm price mount scope available order
     }
   }
+`
+
+export const MUEBLE_SPACE_FIELDS = `
+  space {
+    heightCm lengthsCm
+    ambient { key name outdoor }
+    layout { key name shape }
+    walls { index label lengthCm finish { key name kind colorHex textureUrl } }
+    floorFinish { key name kind colorHex textureUrl }
+  }
+  wallSnapshots { wallIndex url }
 `
 
 export const GET_DRAFT_MUEBLE_ORDER = gql`
@@ -20,7 +37,8 @@ export const GET_DRAFT_MUEBLE_ORDER = gql`
       id code widthCm heightCm totalPrice snapshotImageUrl status expiresAt createdAt
       wallType { key name }
       wallFinish { key name kind colorHex textureUrl }
-      items { designKey name glbUrl xCm yCm price }
+      items { designKey name glbUrl xCm yCm price mount wallIndex floorXCm floorZCm rotationDeg widthCm heightCm depthCm }
+      ${MUEBLE_SPACE_FIELDS}
     }
   }
 `

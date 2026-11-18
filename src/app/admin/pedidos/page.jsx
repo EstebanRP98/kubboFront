@@ -8,6 +8,7 @@ import {
   GET_PENDING_ORDERS, GET_CONFIRMED_ORDERS, CONFIRM_ORDER, DELETE_DRAFT_ORDER,
   GET_PENDING_MUEBLE_ORDERS, GET_CONFIRMED_MUEBLE_ORDERS, CONFIRM_MUEBLE_ORDER, DELETE_DRAFT_MUEBLE_ORDER,
 } from '@/lib/adminQueries'
+import { buildSpace, describePlacement, SHAPE_LABELS } from '@/lib/muebleGeometry'
 import { useAdminContext } from '@/lib/useAdminContext'
 
 function timeLeft(expiresAt) {
@@ -117,6 +118,11 @@ function BraidPreviewLarge({ collarColor, degTop, items }) {
 
 // ── Mueble helpers ────────────────────────────────────────────────
 function muebleOrderDesc(order) {
+  if (order.space) {
+    const sp = order.space
+    return [sp.ambient?.name, sp.layout?.name || SHAPE_LABELS[sp.layout?.shape], `alto ${Math.round(sp.heightCm)} cm`]
+      .filter(Boolean).join(' · ')
+  }
   return [
     order.wallType?.name,
     `${order.widthCm}×${order.heightCm} cm`,
@@ -137,6 +143,60 @@ function MuebleItemsList({ items }) {
         </span>
       ))}
     </div>
+  )
+}
+
+// Detalle de un pedido de espacio completo (VISION.md Parte 3, §31): paredes, piso, ubicación
+// en cm de cada mueble y fotos de frente por pared. Los pedidos viejos de una pared no lo tienen.
+function MuebleSpaceDetail({ space, items, wallSnapshots, onOpenPhoto, code, style }) {
+  if (!space) return null
+  let geo = null
+  try { geo = buildSpace(space.layout?.shape || 'flat', space.lengthsCm || []) } catch { geo = null }
+  const cell = { padding: '4px 10px 4px 0', fontSize: 12.5, color: '#445374', verticalAlign: 'top' }
+  return (
+    <details style={{ width: '100%', background: '#faf8fb', borderRadius: 14, padding: '10px 14px', ...style }}>
+      <summary style={{ cursor: 'pointer', fontSize: 13, color: '#894b8d', fontWeight: 600 }}>
+        Ver medidas y ubicación de los muebles
+      </summary>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, marginTop: 10 }}>
+        <table>
+          <tbody>
+            {(space.walls || []).map(w => (
+              <tr key={w.index}>
+                <td style={{ ...cell, fontWeight: 600, color: '#002169' }}>{w.label}</td>
+                <td style={cell}>{Math.round(w.lengthCm)} cm</td>
+                <td style={cell}>{w.finish?.name}</td>
+              </tr>
+            ))}
+            <tr><td style={{ ...cell, fontWeight: 600, color: '#002169' }}>Alto</td><td style={cell} colSpan={2}>{Math.round(space.heightCm)} cm</td></tr>
+            <tr><td style={{ ...cell, fontWeight: 600, color: '#002169' }}>Piso</td><td style={cell} colSpan={2}>{space.floorFinish?.name}</td></tr>
+          </tbody>
+        </table>
+        <ol style={{ margin: 0, paddingLeft: 18, fontSize: 12.5, color: '#445374', lineHeight: 1.7, flex: '1 1 320px' }}>
+          {(items || []).map((it, i) => {
+            const design = { key: it.designKey, mount: it.mount, widthCm: it.widthCm || 0, heightCm: it.heightCm || 0, depthCm: it.depthCm || 0 }
+            const where = geo ? describePlacement(it, design, geo, space.heightCm) : ''
+            return <li key={i}><strong style={{ color: '#002169' }}>{it.name}</strong>{where ? ` · ${where}` : ''}</li>
+          })}
+        </ol>
+      </div>
+      {wallSnapshots?.length > 0 && (
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 10 }}>
+          {wallSnapshots.map(ws => (
+            <figure key={ws.wallIndex} style={{ margin: 0, textAlign: 'center' }}>
+              <img
+                src={ws.url}
+                alt={`Pared ${ws.wallIndex + 1}`}
+                className="adm-order-snapshot adm-order-snapshot--clickable"
+                style={{ width: 90, height: 64 }}
+                onClick={() => onOpenPhoto({ url: ws.url, code: `${code} · Pared ${ws.wallIndex + 1}` })}
+              />
+              <figcaption style={{ fontSize: 11, color: '#9399a6' }}>Pared {ws.wallIndex + 1}</figcaption>
+            </figure>
+          ))}
+        </div>
+      )}
+    </details>
   )
 }
 
@@ -333,6 +393,14 @@ export default function AdminPedidosPage() {
                           🗑
                         </button>
                       </div>
+
+                      <MuebleSpaceDetail
+                        space={order.space}
+                        items={order.items}
+                        wallSnapshots={order.wallSnapshots}
+                        code={order.code}
+                        onOpenPhoto={setLightbox}
+                      />
                     </div>
                   )
                 })}
@@ -360,7 +428,9 @@ export default function AdminPedidosPage() {
                       <span className="adm-table-code">{order.code}</span>
                       <span className="adm-table-desc" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                         <span style={{ fontWeight: 600, color: '#002169', fontSize: 13 }}>
-                          {[snap?.wallType?.name, snap?.wallFinish?.name].filter(Boolean).join(' · ') || '—'}
+                          {snap?.space
+                            ? muebleOrderDesc({ space: snap.space })
+                            : [snap?.wallType?.name, snap?.wallFinish?.name].filter(Boolean).join(' · ') || '—'}
                         </span>
                         <MuebleItemsList items={snap?.items} />
                       </span>
@@ -379,6 +449,14 @@ export default function AdminPedidosPage() {
                         {new Date(order.confirmedAt).toLocaleDateString('es-EC')}
                       </span>
                       <span className="adm-table-total">${order.totalPrice?.toFixed(2)}</span>
+                      <MuebleSpaceDetail
+                        space={snap?.space}
+                        items={snap?.items}
+                        wallSnapshots={order.wallSnapshots}
+                        code={order.code}
+                        onOpenPhoto={setLightbox}
+                        style={{ gridColumn: '1 / -1' }}
+                      />
                     </div>
                   )
                 })}

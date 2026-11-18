@@ -158,7 +158,15 @@ export const GET_PENDING_MUEBLE_ORDERS = gql`
       id code widthCm heightCm totalPrice snapshotImageUrl status expiresAt createdAt
       wallType { key name }
       wallFinish { key name kind colorHex textureUrl }
-      items { designKey name glbUrl xCm yCm price }
+      items { designKey name glbUrl xCm yCm price mount wallIndex floorXCm floorZCm rotationDeg widthCm heightCm depthCm }
+      space {
+        heightCm lengthsCm
+        ambient { key name outdoor }
+        layout { key name shape }
+        walls { index label lengthCm finish { key name kind colorHex textureUrl } }
+        floorFinish { key name kind colorHex textureUrl }
+      }
+      wallSnapshots { wallIndex url }
     }
   }
 `
@@ -167,6 +175,7 @@ export const GET_CONFIRMED_MUEBLE_ORDERS = gql`
   query GetConfirmedMuebleOrders {
     adminConfirmedMuebleOrders {
       id code totalPrice snapshotImageUrl adminNotes itemsDescription confirmedAt muebleSnapshot
+      wallSnapshots { wallIndex url }
     }
   }
 `
@@ -188,14 +197,20 @@ export const DELETE_DRAFT_MUEBLE_ORDER = gql`
 // ── Mueble: catálogo ──────────────────────────────────────────────
 export const GET_ADMIN_MUEBLE_CATALOG = gql`
   query GetAdminMuebleCatalog {
+    adminAmbients {
+      id key name outdoor defaultHeightCm defaultWallFinishKey defaultFloorFinishKey illustrationUrl available order
+    }
     adminWallTypes {
-      id key name illustrationUrl defaultWidthCm defaultHeightCm available order
+      id key name shape defaultLengthsCm ambients illustrationUrl defaultWidthCm defaultHeightCm available order
     }
     adminWallFinishes {
-      id key name kind colorHex textureUrl available order
+      id key name kind colorHex textureUrl scope available order
+    }
+    adminFloorFinishes {
+      id key name kind colorHex textureUrl scope available order
     }
     adminFurnitureDesigns {
-      id key name glbUrl thumbnailUrl widthCm heightCm depthCm price available order
+      id key name glbUrl thumbnailUrl widthCm heightCm depthCm price mount scope available order
     }
   }
 `
@@ -258,6 +273,42 @@ export const GET_FURNITURE_GLB_UPLOAD_URL = gql`
 export const GET_FURNITURE_THUMBNAIL_UPLOAD_URL = gql`
   mutation GetFurnitureThumbnailUploadUrl($filename: String!, $contentType: String!) {
     getFurnitureThumbnailUploadUrl(filename: $filename, contentType: $contentType) {
+      uploadUrl publicUrl key
+    }
+  }
+`
+
+// ── Mueble: ambientes y pisos (VISION.md Parte 3) ────────────────
+export const CREATE_AMBIENT = gql`
+  mutation CreateAmbient($input: AmbientInput!) {
+    createAmbient(input: $input) { id key name }
+  }
+`
+export const UPDATE_AMBIENT = gql`
+  mutation UpdateAmbient($id: ID!, $input: AmbientInput!) {
+    updateAmbient(id: $id, input: $input) { id key name }
+  }
+`
+export const DELETE_AMBIENT = gql`
+  mutation DeleteAmbient($id: ID!) { deleteAmbient(id: $id) }
+`
+
+export const CREATE_FLOOR_FINISH = gql`
+  mutation CreateFloorFinish($input: FloorFinishInput!) {
+    createFloorFinish(input: $input) { id key name kind colorHex textureUrl scope }
+  }
+`
+export const UPDATE_FLOOR_FINISH = gql`
+  mutation UpdateFloorFinish($id: ID!, $input: FloorFinishInput!) {
+    updateFloorFinish(id: $id, input: $input) { id key name kind colorHex textureUrl scope }
+  }
+`
+export const DELETE_FLOOR_FINISH = gql`
+  mutation DeleteFloorFinish($id: ID!) { deleteFloorFinish(id: $id) }
+`
+export const GET_FLOOR_FINISH_TEXTURE_UPLOAD_URL = gql`
+  mutation GetFloorFinishTextureUploadUrl($filename: String!, $contentType: String!) {
+    getFloorFinishTextureUploadUrl(filename: $filename, contentType: $contentType) {
       uploadUrl publicUrl key
     }
   }
