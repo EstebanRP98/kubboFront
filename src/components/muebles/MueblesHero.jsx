@@ -27,9 +27,14 @@ export const MueblesHero = () => {
                 Repisas y rascadores diseñados para integrarse con tu decoración. Porque el espacio de tu gato no tiene que arruinar el tuyo.
               </p>
 
-              <div data-aos="fade-up" data-aos-delay="460">
+              <div className="muebles-hero__ctas" data-aos="fade-up" data-aos-delay="460">
                 <Link href="/muebles/catalogo" className="muebles-hero__cta">
                   Conocer modelos
+                  <span className="muebles-hero__cta-arrow">→</span>
+                </Link>
+                {/* Entrada al configurador 3D "Arma tu Mueble" */}
+                <Link href="/mueble" className="muebles-hero__cta muebles-hero__cta--outline">
+                  Arma tu espacio
                   <span className="muebles-hero__cta-arrow">→</span>
                 </Link>
               </div>

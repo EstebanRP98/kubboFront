@@ -81,6 +81,27 @@
   box-shadow: 0 20px 50px rgba(137,75,141,0.5);
 }
 
+.muebles-hero__ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+/* Segundo botón: lleva al configurador /mueble */
+.muebles-hero__cta--outline {
+  background: transparent;
+  border: 2px solid rgba(255,255,255,0.7);
+  padding: 16px 42px;
+  box-shadow: none;
+}
+
+.muebles-hero__cta--outline:hover {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #894b8d;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+}
+
 .muebles-hero__cta-arrow {
   font-size: 1.2rem;
   transition: transform 0.25s ease;
