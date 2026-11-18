@@ -48,7 +48,6 @@ export default function MuebleSummaryView({ code, onBack }) {
       <div className="mueble-card">
         <div className="mueble-nav">
           <button className="mueble-nav__back" onClick={handleBack} aria-label="Volver"><ArrowIcon back /></button>
-          <img className="mueble-nav__logo" src="/logo/logo1.png" alt="My Kubbo" />
           <span className="mueble-nav__step">{order.space ? 'Paso 5 de 5' : 'Paso 4 de 4'}</span>
         </div>
 

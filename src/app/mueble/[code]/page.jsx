@@ -1,3 +1,4 @@
+import { Layout } from '@/layouts/Layout'
 import MuebleSummaryView from '@/components/mueble/MuebleSummaryView'
 
 export const metadata = {
@@ -5,5 +6,9 @@ export const metadata = {
 }
 
 export default function MuebleCodePage({ params }) {
-  return <MuebleSummaryView code={params.code} />
+  return (
+    <Layout header={1} footer={1}>
+      <MuebleSummaryView code={params.code} />
+    </Layout>
+  )
 }

@@ -1,3 +1,4 @@
+import { Layout } from '@/layouts/Layout'
 import MuebleConfigurator from '@/components/mueble/MuebleConfigurator'
 
 export const metadata = {
@@ -6,5 +7,9 @@ export const metadata = {
 }
 
 export default function MueblePage() {
-  return <MuebleConfigurator />
+  return (
+    <Layout header={1} footer={1}>
+      <MuebleConfigurator />
+    </Layout>
+  )
 }

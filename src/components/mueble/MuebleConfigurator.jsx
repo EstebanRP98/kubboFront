@@ -3,7 +3,7 @@
 // Arma tu Mueble — espacios completos (VISION.md Parte 3, §26–§27):
 // bienvenida → ambiente → forma → medidas → diseño 3D → resumen / WhatsApp.
 
-import React, { useState, useRef, useMemo, useCallback } from 'react'
+import React, { useState, useRef, useMemo, useCallback, useEffect } from 'react'
 import dynamic from 'next/dynamic'
 import { useQuery, useMutation } from '@apollo/client'
 
@@ -30,7 +30,6 @@ function StepNav({ step, label, onBack }) {
   return (
     <div className="mueble-nav">
       <button className="mueble-nav__back" onClick={onBack} aria-label="Volver"><ArrowIcon back /></button>
-      <img className="mueble-nav__logo" src="/logo/logo1.png" alt="My Kubbo" />
       <span className="mueble-nav__step">Paso {step} de {TOTAL_STEPS}{label ? ` · ${label}` : ''}</span>
     </div>
   )
@@ -56,9 +55,6 @@ function WelcomeCard({ designs, onStart }) {
   return (
     <div className="mueble-card">
       <div className="mueble-hero-visual">
-        <div className="mueble-hero-visual__topbar">
-          <img className="mueble-hero-visual__brand" src="/logo/logo1.png" alt="My Kubbo" />
-        </div>
         <div className="mueble-hero-visual__center">
           <div className="mueble-hero-visual__badge">Nuevo</div>
           <div className="mueble-hero-visual__shelf" />
@@ -379,6 +375,12 @@ export default function MuebleConfigurator() {
   const [getUploadUrl] = useMutation(GET_MUEBLE_UPLOAD_URL)
 
   const [step, setStep] = useState('hero') // hero | ambient | layout | dims | design | confirm
+  const firstStepRef = useRef(true)
+  // Con el menú y el pie del sitio, cada paso nuevo debe empezar arriba
+  useEffect(() => {
+    if (firstStepRef.current) { firstStepRef.current = false; return }
+    window.scrollTo({ top: 0, behavior: 'auto' })
+  }, [step])
   const [draftCode, setDraftCode] = useState(null)
   const [ambientKey, setAmbientKey] = useState(null)
   const [layoutKey, setLayoutKey] = useState(null)
