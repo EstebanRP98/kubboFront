@@ -15,6 +15,7 @@ import {
 } from '@/lib/muebleGeometry'
 import MuebleSummaryView from '@/components/mueble/MuebleSummaryView'
 import MuebleShapePlan from '@/components/mueble/MuebleShapePlan'
+import { ArrowIcon, PawIcon } from '@/components/mueble/MuebleIcons'
 
 // three.js/WebGL necesita window/document — nunca en SSR
 const MuebleStage3D = dynamic(() => import('@/components/mueble/MuebleStage3D'), {
@@ -28,8 +29,8 @@ const AMBIENT_ICONS = { sala: '🛋️', habitacion: '🛏️', patio: '🌿' }
 function StepNav({ step, label, onBack }) {
   return (
     <div className="mueble-nav">
-      <button className="mueble-nav__back" onClick={onBack} aria-label="Volver">←</button>
-      <span className="mueble-nav__logo">MyKubbo</span>
+      <button className="mueble-nav__back" onClick={onBack} aria-label="Volver"><ArrowIcon back /></button>
+      <img className="mueble-nav__logo" src="/logo/logo1.png" alt="My Kubbo" />
       <span className="mueble-nav__step">Paso {step} de {TOTAL_STEPS}{label ? ` · ${label}` : ''}</span>
     </div>
   )
@@ -56,7 +57,7 @@ function WelcomeCard({ designs, onStart }) {
     <div className="mueble-card">
       <div className="mueble-hero-visual">
         <div className="mueble-hero-visual__topbar">
-          <span className="mueble-hero-visual__brand">MyKubbo</span>
+          <img className="mueble-hero-visual__brand" src="/logo/logo1.png" alt="My Kubbo" />
         </div>
         <div className="mueble-hero-visual__center">
           <div className="mueble-hero-visual__badge">Nuevo</div>
@@ -64,6 +65,7 @@ function WelcomeCard({ designs, onStart }) {
         </div>
       </div>
       <div className="mueble-hero-body">
+        <span className="mueble-sub-title">Arma tu mueble <PawIcon /></span>
         <h2 className="mueble-hero-body__title">Diseñemos cómo<br />quedaría en casa</h2>
         <p className="mueble-hero-body__desc">
           Muebles de madera hechos a mano para que tu gato trepe, duerma y vigile desde lo alto.
@@ -81,7 +83,7 @@ function WelcomeCard({ designs, onStart }) {
             </div>
           ))}
         </div>
-        <button className="mueble-btn" onClick={onStart}>Diseñar mi espacio →</button>
+        <button className="mueble-btn" onClick={onStart}>Diseñar mi espacio <ArrowIcon /></button>
         <span className="mueble-hero-body__note">Sin cuenta ni registro · vista ilustrada, no es tu foto real</span>
       </div>
     </div>
@@ -116,7 +118,7 @@ function AmbientStep({ ambients, selectedKey, onSelect, onBack, onNext }) {
         {ambients.length === 0 && (
           <span className="mueble-hint-text">Aún no hay ambientes disponibles. Vuelve a intentarlo en un momento.</span>
         )}
-        <button className="mueble-btn" onClick={onNext} disabled={!selectedKey}>Continuar</button>
+        <button className="mueble-btn" onClick={onNext} disabled={!selectedKey}>Continuar <ArrowIcon /></button>
       </div>
     </div>
   )
@@ -152,7 +154,7 @@ function LayoutStep({ layouts, selectedKey, onSelect, onBack, onNext }) {
           })}
         </div>
         {layouts.length === 0 && <span className="mueble-hint-text">Aún no hay formas disponibles para este ambiente.</span>}
-        <button className="mueble-btn" onClick={onNext} disabled={!selectedKey}>Continuar</button>
+        <button className="mueble-btn" onClick={onNext} disabled={!selectedKey}>Continuar <ArrowIcon /></button>
       </div>
     </div>
   )
@@ -212,7 +214,7 @@ function DimsStep({ shape, outdoor, lengthInputs, onLength, heightInput, onHeigh
           {computedNote} Cada pared entre {LIMITS.minLengthCm} y {LIMITS.maxLengthCm} cm · alto entre {minH} y {LIMITS.maxHeightCm} cm.
         </span>
 
-        <button className="mueble-btn" onClick={onNext}>Diseñar mi espacio →</button>
+        <button className="mueble-btn" onClick={onNext}>Diseñar mi espacio <ArrowIcon /></button>
       </div>
     </div>
   )
@@ -356,7 +358,7 @@ function DesignView({
             </div>
             {orderError && <span className="mueble-error">{orderError}</span>}
             <button className="mueble-btn" onClick={onConfirm} disabled={submitting || !items.length}>
-              {submitting ? 'Procesando...' : 'Ver mi diseño final →'}
+              {submitting ? 'Procesando...' : <>Ver mi diseño final <ArrowIcon /></>}
             </button>
           </div>
         </div>

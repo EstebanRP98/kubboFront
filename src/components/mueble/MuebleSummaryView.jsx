@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useQuery } from '@apollo/client'
 import { GET_DRAFT_MUEBLE_ORDER } from '@/lib/muebleQueries'
 import { buildMuebleWALink } from '@/lib/muebleUtils'
+import { ArrowIcon } from '@/components/mueble/MuebleIcons'
 
 export default function MuebleSummaryView({ code, onBack }) {
   const router = useRouter()
@@ -26,7 +27,7 @@ export default function MuebleSummaryView({ code, onBack }) {
       <div className="mueble-loading">
         <p>Pedido no encontrado o expirado.</p>
         <button className="mueble-btn mueble-btn--outline" style={{ marginTop: 16 }} onClick={handleBack}>
-          ← Volver al configurador
+          <ArrowIcon back /> Volver al configurador
         </button>
       </div>
     </div>
@@ -46,8 +47,8 @@ export default function MuebleSummaryView({ code, onBack }) {
     <div className="mueble-page">
       <div className="mueble-card">
         <div className="mueble-nav">
-          <button className="mueble-nav__back" onClick={handleBack}>←</button>
-          <span className="mueble-nav__logo">MyKubbo</span>
+          <button className="mueble-nav__back" onClick={handleBack} aria-label="Volver"><ArrowIcon back /></button>
+          <img className="mueble-nav__logo" src="/logo/logo1.png" alt="My Kubbo" />
           <span className="mueble-nav__step">{order.space ? 'Paso 5 de 5' : 'Paso 4 de 4'}</span>
         </div>
 
