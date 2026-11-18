@@ -279,7 +279,15 @@ function DesignView({
                   key={d.key}
                   className="mueble-catalog-card"
                   draggable
-                  onDragStart={e => e.dataTransfer.setData('text/plain', d.key)}
+                  onDragStart={e => {
+                    e.dataTransfer.setData('text/plain', d.key)
+                    // Al arrastrar se ve solo la imagen del mueble, no la tarjeta completa
+                    const pic = e.currentTarget.querySelector('img, .mueble-catalog-card__fallback')
+                    if (pic && e.dataTransfer.setDragImage) {
+                      const r = pic.getBoundingClientRect()
+                      e.dataTransfer.setDragImage(pic, r.width / 2, r.height / 2)
+                    }
+                  }}
                   onClick={() => onAddDesign(d.key)}
                 >
                   {d.thumbnailUrl

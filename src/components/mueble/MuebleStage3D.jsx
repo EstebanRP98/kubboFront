@@ -97,7 +97,7 @@ function measureText(info) {
 }
 
 // Pieza genérica: zona de agarre invisible + modelo + botones + etiqueta de medidas
-function FurniturePiece({ item, design, position, rotationY = 0, centered, drag, info, onPointerDown, onPointerMove, onPointerUp, onRemove, onRotate }) {
+function FurniturePiece({ item, design, position, rotationY = 0, centered, drag, selected, info, onPointerDown, onRemove, onRotate }) {
   const designW = design.widthCm / 100
   const designH = design.heightCm / 100
   const designD = design.depthCm / 100
@@ -107,8 +107,6 @@ function FurniturePiece({ item, design, position, rotationY = 0, centered, drag,
     <group position={position} rotation={[0, rotationY, 0]}>
       <group
         onPointerDown={e => onPointerDown(e, item)}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
         scale={isDragging ? 1.05 : 1}
       >
         {/* Caja invisible del tamaño real del mueble — es la zona de agarre real.
@@ -129,6 +127,8 @@ function FurniturePiece({ item, design, position, rotationY = 0, centered, drag,
           : <PrimitiveFurniturePiece design={design} />
         }
       </group>
+      {/* × y ⟳ solo en el mueble seleccionado (si se ven siempre estorban) */}
+      {selected && !isDragging && (
       <Html center style={{ pointerEvents: 'none' }}>
         <div className="mueble-stage3d__item-actions" style={{ transform: 'translate(22px, -18px)' }}>
           {onRotate && (
@@ -155,6 +155,7 @@ function FurniturePiece({ item, design, position, rotationY = 0, centered, drag,
           </button>
         </div>
       </Html>
+      )}
       {isDragging && info && (
         <Html center position={[0, designH / 2 + 0.12, 0]} style={{ pointerEvents: 'none' }}>
           <span className={`mueble-stage3d__measure ${drag.invalid ? 'mueble-stage3d__measure--bad' : ''}`}>
@@ -182,6 +183,7 @@ function snap1D(center, half, lines) {
 function Scene({
   space, heightCm, outdoor, wallFinishes, floorFinish, items, designsByKey,
   focusWall, onFocusWall, resetToken, magnet, onMoveItem, onRemoveItem, onRotateItem, apiRef,
+  selectedId, onSelect,
 }) {
   const { camera, size, gl, scene } = useThree()
   const controlsRef = useRef(null)
@@ -346,61 +348,107 @@ function Scene({
     return { ...cand, xCm: snap1D(cand.xCm, design.widthCm / 2, xs), yCm: snap1D(cand.yCm, design.heightCm / 2, ys) }
   }, [space, heightCm, designsByKey])
 
-  const handlePointerDown = useCallback((e, item) => {
-    e.stopPropagation()
-    if (anim.current) return
-    const design = designsByKey.get(item.designKey)
-    if (!design) return
-    e.target.setPointerCapture(e.pointerId)
-    const d = { mount: design.mount || 'wall', wallIndex: item.wallIndex }
-    const hit = surfaceHit(e.ray, d)
-    const cur = d.mount === 'floor' ? { a: item.floorXCm, b: item.floorZCm } : { a: item.xCm, b: item.yCm }
-    dragRef.current = {
-      id: item.id, design, ...d,
-      offset: hit ? { a: cur.a - hit.a, b: cur.b - hit.b } : { a: 0, b: 0 },
-      lastValid: d.mount === 'floor'
-        ? { floorXCm: item.floorXCm, floorZCm: item.floorZCm }
-        : { xCm: item.xCm, yCm: item.yCm },
-      invalid: false,
-    }
-    setDrag({ id: item.id, invalid: false })
-    if (controlsRef.current) controlsRef.current.enabled = false
-  }, [designsByKey, surfaceHit])
+  // El arrastre se sigue con eventos del navegador (no del objeto 3D): así el mueble puede pasar
+  // de una pared a otra aunque React lo vuelva a montar dentro del grupo de la otra pared.
+  const rayFromClient = useCallback((clientX, clientY) => {
+    const rect = gl.domElement.getBoundingClientRect()
+    const ndc = new THREE.Vector2(
+      ((clientX - rect.left) / rect.width) * 2 - 1,
+      -((clientY - rect.top) / rect.height) * 2 + 1,
+    )
+    const raycaster = new THREE.Raycaster()
+    raycaster.setFromCamera(ndc, camera)
+    return raycaster
+  }, [gl, camera])
 
-  const handlePointerMove = useCallback((e) => {
+  // Pared visible bajo el puntero (la más cercana), o null
+  const wallUnder = useCallback((raycaster) => {
+    const meshes = wallMeshRefs.current.filter((m, i) => m && wallGroupRefs.current[i]?.visible)
+    const [first] = raycaster.intersectObjects(meshes, false)
+    return first ? first.object.userData.wallIndex : null
+  }, [])
+
+  const dragMove = useCallback((clientX, clientY) => {
     const dr = dragRef.current
     if (!dr) return
-    e.stopPropagation()
-    const hit = surfaceHit(e.ray, dr)
+    const raycaster = rayFromClient(clientX, clientY)
+    if (dr.mount !== 'floor') {
+      const w = wallUnder(raycaster)
+      if (w != null && w !== dr.wallIndex) {
+        // Cambió de pared: el mueble queda centrado bajo el puntero en la nueva pared
+        dr.wallIndex = w
+        dr.offset = { a: 0, b: dr.offset.b }
+      }
+    }
+    const hit = surfaceHit(raycaster.ray, dr)
     if (!hit) return
-    const item = items.find(i => i.id === dr.id)
+    const item = itemsRef.current.find(i => i.id === dr.id)
     if (!item) return
     const a = hit.a + dr.offset.a
     const b = hit.b + dr.offset.b
-    let cand = dr.mount === 'floor' ? { ...item, floorXCm: a, floorZCm: b } : { ...item, xCm: a, yCm: b }
-    const others = items.filter(i => i.id !== dr.id)
+    let cand = dr.mount === 'floor'
+      ? { ...item, floorXCm: a, floorZCm: b }
+      : { ...item, wallIndex: dr.wallIndex, xCm: a, yCm: b }
+    const others = itemsRef.current.filter(i => i.id !== dr.id)
     cand = clampItem(cand, dr.design, space, heightCm)
     if (magnet) cand = clampItem(snapItem(cand, dr.design, others), dr.design, space, heightCm)
     const box = itemBox(cand, dr.design, space, heightCm)
     const invalid = others.some(o => boxesOverlap(box, itemBox(o, designsByKey.get(o.designKey), space, heightCm)))
     const patch = dr.mount === 'floor'
       ? { floorXCm: cand.floorXCm, floorZCm: cand.floorZCm }
-      : { xCm: cand.xCm, yCm: cand.yCm }
+      : { wallIndex: cand.wallIndex, xCm: cand.xCm, yCm: cand.yCm }
     if (!invalid) dr.lastValid = patch
     if (invalid !== dr.invalid) { dr.invalid = invalid; setDrag({ id: dr.id, invalid }) }
     onMoveItem(dr.id, patch)
-  }, [items, space, heightCm, magnet, snapItem, surfaceHit, designsByKey, onMoveItem])
+  }, [rayFromClient, wallUnder, surfaceHit, space, heightCm, magnet, snapItem, designsByKey, onMoveItem])
 
-  const handlePointerUp = useCallback((e) => {
+  const dragMoveRef = useRef(dragMove)
+  dragMoveRef.current = dragMove
+  const itemsRef = useRef(items)
+  itemsRef.current = items
+
+  const endDrag = useCallback(() => {
     const dr = dragRef.current
     if (!dr) return
-    e.stopPropagation()
-    try { e.target.releasePointerCapture(e.pointerId) } catch { /* ya liberado */ }
+    window.removeEventListener('pointermove', dr.onMove)
+    window.removeEventListener('pointerup', dr.onUp)
+    window.removeEventListener('pointercancel', dr.onUp)
     if (dr.invalid) onMoveItem(dr.id, dr.lastValid) // vuelve a la última posición válida
     dragRef.current = null
     setDrag(null)
     if (controlsRef.current && !anim.current) controlsRef.current.enabled = true
   }, [onMoveItem])
+  const endDragRef = useRef(endDrag)
+  endDragRef.current = endDrag
+
+  useEffect(() => () => endDragRef.current(), []) // al desmontar, suelta los listeners
+
+  const handlePointerDown = useCallback((e, item) => {
+    e.stopPropagation()
+    if (anim.current || dragRef.current) return
+    const design = designsByKey.get(item.designKey)
+    if (!design) return
+    onSelect(item.id)
+    const d = { mount: design.mount || 'wall', wallIndex: item.wallIndex }
+    const hit = surfaceHit(e.ray, d)
+    const cur = d.mount === 'floor' ? { a: item.floorXCm, b: item.floorZCm } : { a: item.xCm, b: item.yCm }
+    const onMove = ev => { ev.preventDefault(); dragMoveRef.current(ev.clientX, ev.clientY) }
+    const onUp = () => endDragRef.current()
+    dragRef.current = {
+      id: item.id, design, ...d,
+      offset: hit ? { a: cur.a - hit.a, b: cur.b - hit.b } : { a: 0, b: 0 },
+      lastValid: d.mount === 'floor'
+        ? { floorXCm: item.floorXCm, floorZCm: item.floorZCm }
+        : { wallIndex: item.wallIndex, xCm: item.xCm, yCm: item.yCm },
+      invalid: false,
+      onMove, onUp,
+    }
+    window.addEventListener('pointermove', onMove, { passive: false })
+    window.addEventListener('pointerup', onUp)
+    window.addEventListener('pointercancel', onUp)
+    setDrag({ id: item.id, invalid: false })
+    if (controlsRef.current) controlsRef.current.enabled = false
+  }, [designsByKey, surfaceHit, onSelect])
 
   // ── API para el componente padre: soltar desde el catálogo y fotos del pedido ──
   useEffect(() => {
@@ -480,8 +528,6 @@ function Scene({
   const pieceProps = {
     drag,
     onPointerDown: handlePointerDown,
-    onPointerMove: handlePointerMove,
-    onPointerUp: handlePointerUp,
     onRemove: onRemoveItem,
   }
 
@@ -525,6 +571,7 @@ function Scene({
             onClick={e => {
               if (dragRef.current || e.delta > 6) return
               e.stopPropagation()
+              onSelect(null)
               onFocusWall(wi.wall.index)
             }}
           >
@@ -545,6 +592,7 @@ function Scene({
                 design={design}
                 position={[(item.xCm / 100) - wi.L / 2, item.yCm / 100, (design.depthCm / 100) / 2]}
                 info={drag?.id === item.id ? placementInfo(item, design, space, heightCm) : null}
+                selected={selectedId === item.id}
                 {...pieceProps}
               />
             )
@@ -567,6 +615,7 @@ function Scene({
             rotationY={THREE.MathUtils.degToRad(item.rotationDeg || 0)}
             info={drag?.id === item.id ? placementInfo(item, design, space, heightCm) : null}
             onRotate={onRotateItem}
+            selected={selectedId === item.id}
             {...pieceProps}
           />
         )
@@ -583,6 +632,8 @@ export default function MuebleStage3D({
 }) {
   const [dragOver, setDragOver] = useState(false)
   const [resetToken, setResetToken] = useState(0)
+  const [selectedId, setSelectedId] = useState(null)
+  const lastPickRef = useRef(0) // hora del último toque sobre un mueble
   const localApi = useRef(null)
   const api = apiRef || localApi
 
@@ -607,6 +658,10 @@ export default function MuebleStage3D({
       <Canvas
         camera={{ fov: FOV, near: 0.05, far: 300, position: [0, 2, 6] }}
         gl={{ preserveDrawingBuffer: true }}
+        onPointerMissed={() => {
+          // el clic que termina el toque sobre un mueble no debe deseleccionarlo
+          if (Date.now() - lastPickRef.current > 400) setSelectedId(null)
+        }}
       >
         <Scene
           space={space}
@@ -621,9 +676,11 @@ export default function MuebleStage3D({
           resetToken={resetToken}
           magnet={magnet}
           onMoveItem={onMoveItem}
-          onRemoveItem={onRemoveItem}
+          onRemoveItem={id => { setSelectedId(null); onRemoveItem(id) }}
           onRotateItem={onRotateItem}
           apiRef={api}
+          selectedId={selectedId}
+          onSelect={id => { if (id != null) lastPickRef.current = Date.now(); setSelectedId(id) }}
         />
       </Canvas>
 
@@ -663,7 +720,7 @@ export default function MuebleStage3D({
       </div>
 
       <span className="mueble-stage3d__hint">
-        Arrastra un mueble para moverlo · gira la vista con el fondo · toca una pared para verla de frente
+        Toca un mueble para quitarlo o girarlo · arrástralo para moverlo · toca una pared para verla de frente
       </span>
     </div>
   )
