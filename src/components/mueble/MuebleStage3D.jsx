@@ -129,10 +129,11 @@ function FurniturePiece({ item, design, position, rotationY = 0, centered, drag,
           : <PrimitiveFurniturePiece design={design} />
         }
       </group>
-      {/* × y ⟳ solo en el mueble seleccionado (si se ven siempre estorban) */}
+      {/* × y ⟳ solo en el mueble seleccionado (si se ven siempre estorban). Van encima del
+          mueble, no en su centro, para que el dedo que lo arrastra no toque los botones */}
       {selected && !isDragging && (
-      <Html center style={{ pointerEvents: 'none' }}>
-        <div className="mueble-stage3d__item-actions" style={{ transform: 'translate(22px, -18px)' }}>
+      <Html center position={[0, designH / 2, 0]} style={{ pointerEvents: 'none' }}>
+        <div className="mueble-stage3d__item-actions" style={{ transform: 'translateY(-26px)' }}>
           {onRotate && (
             <button
               type="button"
@@ -414,12 +415,16 @@ function Scene({
     if (!dr) return
     window.removeEventListener('pointermove', dr.onMove)
     window.removeEventListener('pointerup', dr.onUp)
-    window.removeEventListener('pointercancel', dr.onUp)
+    window.removeEventListener('pointercancel', dr.onCancel)
+    window.removeEventListener('touchmove', dr.onTouchMove)
+    window.removeEventListener('touchend', dr.onUp)
+    window.removeEventListener('touchcancel', dr.onUp)
+    try { gl.domElement.releasePointerCapture(dr.pointerId) } catch { /* ya liberado */ }
     if (dr.invalid) onMoveItem(dr.id, dr.lastValid) // vuelve a la última posición válida
     dragRef.current = null
     setDrag(null)
     if (controlsRef.current && !anim.current) controlsRef.current.enabled = true
-  }, [onMoveItem])
+  }, [onMoveItem, gl])
   const endDragRef = useRef(endDrag)
   endDragRef.current = endDrag
 
@@ -434,8 +439,19 @@ function Scene({
     const d = { mount: design.mount || 'wall', wallIndex: item.wallIndex }
     const hit = surfaceHit(e.ray, d)
     const cur = d.mount === 'floor' ? { a: item.floorXCm, b: item.floorZCm } : { a: item.xCm, b: item.yCm }
+    const native = e.nativeEvent || e
+    const isTouch = native.pointerType === 'touch'
     const onMove = ev => { ev.preventDefault(); dragMoveRef.current(ev.clientX, ev.clientY) }
     const onUp = () => endDragRef.current()
+    // En celular el navegador puede cancelar el puntero si cree que el dedo quiere desplazar
+    // la página; mientras el dedo siga apoyado, el arrastre continúa con los eventos táctiles.
+    const onCancel = () => { if (!isTouch) endDragRef.current() }
+    const onTouchMove = ev => {
+      const t = ev.touches[0]
+      if (!t) return
+      ev.preventDefault() // que la página no se desplace mientras arrastras
+      dragMoveRef.current(t.clientX, t.clientY)
+    }
     dragRef.current = {
       id: item.id, design, ...d,
       offset: hit ? { a: cur.a - hit.a, b: cur.b - hit.b } : { a: 0, b: 0 },
@@ -443,14 +459,21 @@ function Scene({
         ? { floorXCm: item.floorXCm, floorZCm: item.floorZCm }
         : { wallIndex: item.wallIndex, xCm: item.xCm, yCm: item.yCm },
       invalid: false,
-      onMove, onUp,
+      pointerId: native.pointerId,
+      onMove, onUp, onCancel, onTouchMove,
     }
+    try { gl.domElement.setPointerCapture(native.pointerId) } catch { /* sin captura */ }
     window.addEventListener('pointermove', onMove, { passive: false })
     window.addEventListener('pointerup', onUp)
-    window.addEventListener('pointercancel', onUp)
+    window.addEventListener('pointercancel', onCancel)
+    if (isTouch) {
+      window.addEventListener('touchmove', onTouchMove, { passive: false })
+      window.addEventListener('touchend', onUp)
+      window.addEventListener('touchcancel', onUp)
+    }
     setDrag({ id: item.id, invalid: false })
     if (controlsRef.current) controlsRef.current.enabled = false
-  }, [designsByKey, surfaceHit, onSelect])
+  }, [designsByKey, surfaceHit, onSelect, gl])
 
   // ── API para el componente padre: soltar desde el catálogo y fotos del pedido ──
   useEffect(() => {
@@ -635,12 +658,18 @@ export default function MuebleStage3D({
   space, heightCm, outdoor, wallFinishes, floorFinish, items, designsByKey,
   focusWall, onFocusWall, magnet, onToggleMagnet,
   onMoveItem, onRemoveItem, onRotateItem, onDropDesign, apiRef,
-  className,
+  selectId, className,
 }) {
   const [dragOver, setDragOver] = useState(false)
   const [resetToken, setResetToken] = useState(0)
   const [selectedId, setSelectedId] = useState(null)
   const lastPickRef = useRef(0) // hora del último toque sobre un mueble
+  // El mueble recién agregado queda seleccionado: así se ve dónde apareció
+  useEffect(() => {
+    if (selectId == null) return
+    lastPickRef.current = Date.now()
+    setSelectedId(selectId)
+  }, [selectId])
   const localApi = useRef(null)
   const api = apiRef || localApi
 
@@ -728,6 +757,12 @@ export default function MuebleStage3D({
 
       <span className="mueble-stage3d__hint">
         Toca un mueble para quitarlo o girarlo · arrástralo para moverlo · toca una pared para verla de frente
+      </span>
+      {/* Ayuda corta solo en celular */}
+      <span className="mueble-stage3d__tip">
+        {items.length === 0
+          ? 'Toca un mueble de abajo para agregarlo 👇'
+          : 'Arrastra los muebles con el dedo ☝️'}
       </span>
     </div>
   )

@@ -219,7 +219,7 @@ function DimsStep({ shape, outdoor, lengthInputs, onLength, heightInput, onHeigh
 // ── Paso 4 · Diseño 3D ───────────────────────────────────────────
 function DesignView({
   ambient, layout, space, heightCm, wallFinishes, floorFinish, finishes, floors, designs, designsByKey,
-  items, focusWall, onFocusWall, magnet, onToggleMagnet, onAddDesign, onDropDesign, onMoveItem,
+  items, lastAddedId, focusWall, onFocusWall, magnet, onToggleMagnet, onAddDesign, onDropDesign, onMoveItem,
   onRemoveItem, onRotateItem, onSetWallFinish, onApplyFinishAll, onSetFloor, stageApiRef,
   totalPrice, notice, onBack, submitting, orderError, onConfirm,
 }) {
@@ -229,6 +229,14 @@ function DesignView({
     items.forEach(it => m.set(it.name, (m.get(it.name) || 0) + 1))
     return m
   }, [items])
+  const stageBoxRef = useRef(null)
+  // En celular, al tocar un mueble del catálogo la página sube hasta la escena para verlo aparecer
+  const addFromCatalog = (key) => {
+    onAddDesign(key)
+    if (typeof window !== 'undefined' && window.innerWidth <= 900) {
+      stageBoxRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }
+  }
   const paintWall = focusWall ?? space.backWallIndex
   const currentFinish = wallFinishes[paintWall]
 
@@ -237,7 +245,7 @@ function DesignView({
       <StepNav step={4} label={`${ambient.name} · ${layout.name}`} onBack={onBack} />
 
       <div className="mueble-placement">
-        <div className="mueble-placement__stage">
+        <div className="mueble-placement__stage" ref={stageBoxRef}>
           <MuebleStage3D
             space={space}
             heightCm={heightCm}
@@ -255,6 +263,7 @@ function DesignView({
             onRotateItem={onRotateItem}
             onDropDesign={onDropDesign}
             apiRef={stageApiRef}
+            selectId={lastAddedId}
           />
         </div>
 
@@ -286,7 +295,7 @@ function DesignView({
                       e.dataTransfer.setDragImage(pic, r.width / 2, r.height / 2)
                     }
                   }}
-                  onClick={() => onAddDesign(d.key)}
+                  onClick={() => addFromCatalog(d.key)}
                 >
                   {d.thumbnailUrl
                     ? <img src={d.thumbnailUrl} alt={d.name} />
@@ -294,7 +303,9 @@ function DesignView({
                   }
                   <span className="mueble-catalog-card__name">{d.name}</span>
                   <span className="mueble-catalog-card__mount">{d.mount === 'floor' ? 'De piso' : 'De pared'}</span>
-                  <span className="mueble-catalog-card__price">${d.price} · arrastra o toca</span>
+                  <span className="mueble-catalog-card__price">
+                    ${d.price}<span className="mueble-only-desktop"> · arrastra o toca</span>
+                  </span>
                 </div>
               ))}
               {designs.length === 0 && <span className="mueble-hint-text">Pronto tendremos muebles para este ambiente.</span>}
@@ -353,12 +364,24 @@ function DesignView({
               <span>${totalPrice.toFixed(2)}</span>
             </div>
             {orderError && <span className="mueble-error">{orderError}</span>}
-            <button className="mueble-btn" onClick={onConfirm} disabled={submitting || !items.length}>
+            <button className="mueble-btn mueble-only-desktop" onClick={onConfirm} disabled={submitting || !items.length}>
               {submitting ? 'Procesando...' : <>Ver mi diseño final <ArrowIcon /></>}
             </button>
           </div>
         </div>
       </div>
+
+      {/* Celular: total y siguiente paso siempre a la vista */}
+      <div className="mueble-mobile-bar">
+        <div className="mueble-mobile-bar__total">
+          <span>Total</span>
+          <strong>${totalPrice.toFixed(2)}</strong>
+        </div>
+        <button className="mueble-btn" onClick={onConfirm} disabled={submitting || !items.length}>
+          {submitting ? 'Procesando...' : <>Ver mi diseño final <ArrowIcon /></>}
+        </button>
+      </div>
+      {orderError && <span className="mueble-error mueble-only-mobile" style={{ padding: '0 16px 12px' }}>{orderError}</span>}
     </div>
   )
 }
@@ -379,6 +402,14 @@ export default function MuebleConfigurator() {
   // Con el menú y el pie del sitio, cada paso nuevo debe empezar arriba
   useEffect(() => {
     if (firstStepRef.current) { firstStepRef.current = false; return }
+    // En celular, el paso de diseño arranca con la escena y el catálogo a la vista
+    if (step === 'design' && window.innerWidth <= 900) {
+      requestAnimationFrame(() => {
+        const el = document.querySelector('.mueble-placement')
+        if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 76, behavior: 'auto' })
+      })
+      return
+    }
     window.scrollTo({ top: 0, behavior: 'auto' })
   }, [step])
   const [draftCode, setDraftCode] = useState(null)
@@ -393,6 +424,7 @@ export default function MuebleConfigurator() {
   const [focusWall, setFocusWall] = useState(null)
   const [magnet, setMagnet] = useState(true)
   const [notice, setNotice] = useState('')
+  const [lastAddedId, setLastAddedId] = useState(null)
   const [orderError, setOrderError] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
@@ -520,6 +552,7 @@ export default function MuebleConfigurator() {
     }
     const id = ++idCounter.current
     setItems(prev => [...prev, { ...spot, id }])
+    setLastAddedId(id)
     if (spot.mount !== 'floor' && spot.wallIndex !== target) {
       setFocusWall(spot.wallIndex)
       showNotice(`La pared elegida está llena: lo pusimos en la ${space.walls[spot.wallIndex].label.toLowerCase()}.`)
@@ -692,6 +725,7 @@ export default function MuebleConfigurator() {
           onFocusWall={setFocusWall}
           magnet={magnet}
           onToggleMagnet={() => setMagnet(m => !m)}
+          lastAddedId={lastAddedId}
           onAddDesign={key => placeDesign(key, null)}
           onDropDesign={placeDesign}
           onMoveItem={moveItem}
