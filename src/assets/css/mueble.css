@@ -422,7 +422,15 @@
   overflow: hidden;
   background: linear-gradient(170deg, #f9eadc, #f2eef2);
 }
-.mueble-stage3d canvas { display: block; touch-action: none; }
+.mueble-stage3d canvas {
+  display: block;
+  /* !important: OrbitControls deja touch-action:auto en línea y el iPhone desplazaba la página */
+  touch-action: none !important;
+  /* iPhone: sin lupa ni selección de texto al mantener el dedo */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
 .mueble-stage3d--loading {
   display: flex;
   align-items: center;

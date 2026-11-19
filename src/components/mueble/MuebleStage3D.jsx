@@ -430,6 +430,18 @@ function Scene({
 
   useEffect(() => () => endDragRef.current(), []) // al desmontar, suelta los listeners
 
+  // iPhone/Android: dentro del lienzo el dedo mueve muebles o la cámara, nunca la página.
+  // iOS decide desplazar la página al primer movimiento del dedo; solo un listener táctil
+  // NO pasivo registrado desde antes del toque lo puede impedir (touch-action no basta).
+  // Solo touchmove: bloquear touchstart quitaría los "clics" (tocar pared, deseleccionar).
+  useEffect(() => {
+    const el = gl.domElement
+    el.style.touchAction = 'none'
+    const block = ev => { if (ev.cancelable) ev.preventDefault() }
+    el.addEventListener('touchmove', block, { passive: false })
+    return () => el.removeEventListener('touchmove', block)
+  }, [gl])
+
   const handlePointerDown = useCallback((e, item) => {
     e.stopPropagation()
     if (anim.current || dragRef.current) return
