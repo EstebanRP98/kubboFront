@@ -656,7 +656,7 @@ function Scene({
 
 export default function MuebleStage3D({
   space, heightCm, outdoor, wallFinishes, floorFinish, items, designsByKey,
-  focusWall, onFocusWall, magnet, onToggleMagnet,
+  focusWall, onFocusWall,
   onMoveItem, onRemoveItem, onRotateItem, onDropDesign, apiRef,
   selectId, className,
 }) {
@@ -710,7 +710,7 @@ export default function MuebleStage3D({
           focusWall={focusWall}
           onFocusWall={onFocusWall}
           resetToken={resetToken}
-          magnet={magnet}
+          magnet // siempre activo: alinea a menos de 3 cm sin que el cliente tenga que decidir
           onMoveItem={onMoveItem}
           onRemoveItem={id => { setSelectedId(null); onRemoveItem(id) }}
           onRotateItem={onRotateItem}
@@ -724,15 +724,6 @@ export default function MuebleStage3D({
         <button type="button" onClick={() => api.current?.zoomBy(1.2)} aria-label="Alejar">−</button>
         <button type="button" onClick={() => api.current?.zoomBy(1 / 1.2)} aria-label="Acercar">+</button>
         <button type="button" className="mueble-stage3d__controls-reset" onClick={() => setResetToken(t => t + 1)}>Centrar</button>
-        <button
-          type="button"
-          className={`mueble-stage3d__controls-reset mueble-stage3d__magnet ${magnet ? 'active' : ''}`}
-          onClick={onToggleMagnet}
-          aria-pressed={magnet}
-          title="Alinea los muebles con bordes y centros cercanos"
-        >
-          Imán {magnet ? 'sí' : 'no'}
-        </button>
       </div>
 
       <div className="mueble-stage3d__walls">

@@ -678,7 +678,6 @@
 }
 .mueble-stage3d__walls button.active { background: var(--tg-theme-primary); color: var(--tg-color-white-default); }
 .mueble-stage3d__walls-all { margin-left: auto; }
-.mueble-stage3d__magnet.active { color: var(--tg-theme-secondary) !important; background: var(--tg-color-yellow-default) !important; }
 .mueble-stage3d__item-actions { display: flex; gap: 4px; }
 .mueble-stage3d__measure {
   display: inline-block;

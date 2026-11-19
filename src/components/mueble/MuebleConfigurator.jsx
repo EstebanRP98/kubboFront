@@ -219,7 +219,7 @@ function DimsStep({ shape, outdoor, lengthInputs, onLength, heightInput, onHeigh
 // ── Paso 4 · Diseño 3D ───────────────────────────────────────────
 function DesignView({
   ambient, layout, space, heightCm, wallFinishes, floorFinish, finishes, floors, designs, designsByKey,
-  items, lastAddedId, focusWall, onFocusWall, magnet, onToggleMagnet, onAddDesign, onDropDesign, onMoveItem,
+  items, lastAddedId, focusWall, onFocusWall, onAddDesign, onDropDesign, onMoveItem,
   onRemoveItem, onRotateItem, onSetWallFinish, onApplyFinishAll, onSetFloor, stageApiRef,
   totalPrice, notice, onBack, submitting, orderError, onConfirm,
 }) {
@@ -256,8 +256,6 @@ function DesignView({
             designsByKey={designsByKey}
             focusWall={focusWall}
             onFocusWall={onFocusWall}
-            magnet={magnet}
-            onToggleMagnet={onToggleMagnet}
             onMoveItem={onMoveItem}
             onRemoveItem={onRemoveItem}
             onRotateItem={onRotateItem}
@@ -422,7 +420,6 @@ export default function MuebleConfigurator() {
   const [floorFinishKey, setFloorFinishKey] = useState(null)
   const [items, setItems] = useState([])
   const [focusWall, setFocusWall] = useState(null)
-  const [magnet, setMagnet] = useState(true)
   const [notice, setNotice] = useState('')
   const [lastAddedId, setLastAddedId] = useState(null)
   const [orderError, setOrderError] = useState('')
@@ -723,8 +720,6 @@ export default function MuebleConfigurator() {
           items={items}
           focusWall={focusWall}
           onFocusWall={setFocusWall}
-          magnet={magnet}
-          onToggleMagnet={() => setMagnet(m => !m)}
           lastAddedId={lastAddedId}
           onAddDesign={key => placeDesign(key, null)}
           onDropDesign={placeDesign}
