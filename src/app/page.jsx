@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { AboutOne } from "@/components/about/AboutOne";
 import { BannerOne } from "@/components/banner/BannerOne";
 import { MarqueeOne } from "@/components/marquee/MarqueeOne";
@@ -11,6 +12,27 @@ export default function Home() {
     <Layout header={1} footer={1}>
       {/* banner one */}
       <BannerOne />
+
+      {/* dos botones: Charms y Muebles */}
+      <section className="py-5">
+        <div className="container">
+          <div className="d-flex flex-wrap justify-content-center gap-3">
+            <Link href="/charms" className="btn">
+              Charms
+              <img src="/icon/right_arrow.svg" alt="" className="injectable" />
+            </Link>
+            <Link href="/muebles" className="btn">
+              Muebles
+              <img src="/icon/right_arrow.svg" alt="" className="injectable" />
+            </Link>
+            {/* configurador 3D Arma tu Mueble */}
+            <Link href="/mueble" className="btn">
+              Arma tu espacio
+              <img src="/icon/right_arrow.svg" alt="" className="injectable" />
+            </Link>
+          </div>
+        </div>
+      </section>
 
       {/* service one */}
       <ServiceOne />
