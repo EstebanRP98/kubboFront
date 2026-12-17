@@ -1,16 +1,9 @@
-// Íconos de la plantilla (public/icon/right_arrow.svg y pet_icon02.svg) en línea,
-// para que la flecha de los botones tenga la misma animación que en el home.
-const ARROW_D = 'M16 14C16 13.258 16.733 12.15 17.475 11.22C18.429 10.02 19.569 8.973 20.876 8.174C21.856 7.575 23.044 7 24 7M24 7C23.044 7 21.855 6.425 20.876 5.826C19.569 5.026 18.429 3.979 17.475 2.781C16.733 1.85 16 0.739999 16 -6.99382e-07M24 7L6.11959e-07 7'
+import StoreIcon from "@/components/StoreIcon";
 
 export function ArrowIcon({ back = false }) {
   return (
-    <svg
-      width="24" height="14" viewBox="0 0 24 14" fill="none" aria-hidden="true"
-      className={back ? 'mueble-arrow mueble-arrow--back' : 'mueble-arrow'}
-    >
-      <path d={ARROW_D} stroke="currentColor" strokeWidth="2" />
-      <path d={ARROW_D} stroke="currentColor" strokeWidth="2" />
-    </svg>
+    <StoreIcon name="arrow-circle-right" size={26}
+      className={back ? 'mueble-arrow mueble-arrow--back' : 'mueble-arrow'} />
   )
 }
 

@@ -1,15 +1,13 @@
-import { Layout } from '@/layouts/Layout'
-import MuebleConfigurator from '@/components/mueble/MuebleConfigurator'
+import { Store } from "../Store";
+import MuebleConfigurator from "@/components/mueble/MuebleConfigurator";
 
-export const metadata = {
-  title: 'Arma tu Mueble | MyKubbo',
-  description: 'Diseña cómo quedarían las repisas colgantes para gato en tu pared antes de pedirlas.',
-}
+export const metadata = { title: "Diseña tu espacio en 3D | MyKubbo" };
 
 export default function MueblePage() {
   return (
-    <Layout header={1} footer={1}>
+    <Store>
+      <h1 className="visually-hidden">Diseña tu espacio en 3D con prototipos</h1>
       <MuebleConfigurator />
-    </Layout>
-  )
+    </Store>
+  );
 }

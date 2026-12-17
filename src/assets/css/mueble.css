@@ -535,11 +535,6 @@
 /* flecha animada: la primera sale y la segunda entra */
 .mueble-btn .mueble-arrow { transform: translateY(-2.5px); }
 .mueble-btn .mueble-arrow--back { transform: translateY(-2.5px) scaleX(-1); }
-.mueble-btn .mueble-arrow path { transition: transform .38s cubic-bezier(.37, .08, .02, .93), opacity .18s ease-out; }
-.mueble-btn .mueble-arrow path:nth-of-type(1) { transform: translateX(0); opacity: 1; transition-delay: .15s, .15s; }
-.mueble-btn .mueble-arrow path:nth-of-type(2) { transform: translateX(var(--arrow-hover-move-x)); opacity: .5; transition-delay: 0s, 0s; }
-.mueble-btn:hover:not(:disabled) .mueble-arrow path:nth-of-type(1) { transform: translateX(calc(-1 * var(--arrow-hover-move-x))); opacity: 0; transition-delay: 0s, 0s; }
-.mueble-btn:hover:not(:disabled) .mueble-arrow path:nth-of-type(2) { transform: translateX(0); opacity: 1; transition-delay: .15s, .15s; }
 .mueble-btn:disabled { opacity: .5; cursor: not-allowed; }
 /* contorno = .border-btn de la plantilla */
 .mueble-btn--outline {
