@@ -42,7 +42,7 @@ export default function RootLayout({ children }) {
   `;
 
   return (
-    <html lang="en" suppressHydrationWarning={true}>
+    <html lang="es" suppressHydrationWarning={true}>
       <head>
         <style dangerouslySetInnerHTML={{ __html: fontVariables }} />
       </head>

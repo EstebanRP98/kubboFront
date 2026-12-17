@@ -8,7 +8,7 @@
 // y hacia arriba desde el piso, z hacia el interior), así que el arrastre y los placeholders
 // aprobados se reutilizan tal cual. Ver mueble-3d-lessons en la memoria antes de tocar esto.
 
-import { useRef, useState, useCallback, useMemo, useEffect, Suspense } from 'react'
+import { useRef, useState, useCallback, useMemo, useEffect, Suspense, Component } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { OrbitControls, useTexture, useGLTF, Html } from '@react-three/drei'
 import * as THREE from 'three'
@@ -47,6 +47,21 @@ function FinishMaterial({ finish, repeatX, repeatY, side = THREE.FrontSide, fall
 // ── Mueble: modelo GLB real (si ya existe) ───────────────────────
 // `centered` solo para muebles de piso: centra el modelo en su caja para que apoye en el piso.
 // Los de pared se dibujan exactamente como en el MVP.
+// Suspense cubre la descarga. Si useGLTF rechaza el modelo, conservar
+// la geometría provisional sin desmontar la escena ni perder el arrastre.
+class FurnitureModelBoundary extends Component {
+  state = { failed: false }
+
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+
+  render() {
+    const { fallback, children } = this.props
+    return this.state.failed ? fallback : <Suspense fallback={fallback}>{children}</Suspense>
+  }
+}
+
 function GlbFurniturePiece({ design, centered = false }) {
   const { scene } = useGLTF(design.glbUrl)
   const cloned = useMemo(() => scene.clone(true), [scene])
@@ -125,7 +140,11 @@ function FurniturePiece({ item, design, position, rotationY = 0, centered, drag,
           />
         </mesh>
         {design.glbUrl
-          ? <Suspense fallback={<PrimitiveFurniturePiece design={design} />}><GlbFurniturePiece design={design} centered={centered} /></Suspense>
+          ? (
+            <FurnitureModelBoundary key={design.glbUrl} fallback={<PrimitiveFurniturePiece design={design} />}>
+              <GlbFurniturePiece design={design} centered={centered} />
+            </FurnitureModelBoundary>
+          )
           : <PrimitiveFurniturePiece design={design} />
         }
       </group>

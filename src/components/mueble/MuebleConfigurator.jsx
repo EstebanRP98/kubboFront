@@ -1,19 +1,18 @@
 'use client'
 
 // Arma tu Mueble — espacios completos (VISION.md Parte 3, §26–§27):
-// bienvenida → ambiente → forma → medidas → diseño 3D → resumen / WhatsApp.
+// bienvenida → ambiente → forma → medidas → diseño 3D → resumen.
 
 import React, { useState, useRef, useMemo, useCallback, useEffect } from 'react'
 import dynamic from 'next/dynamic'
-import { useQuery, useMutation } from '@apollo/client'
+import { useQuery } from '@apollo/client'
 
-import { GET_MUEBLE_CONFIG, CREATE_DRAFT_MUEBLE_ORDER, GET_MUEBLE_UPLOAD_URL } from '@/lib/muebleQueries'
-import { calcMueblePrice, finishTextureUrl, scopeFits } from '@/lib/muebleUtils'
+import { GET_MUEBLE_CONFIG } from '@/lib/muebleQueries'
+import { finishTextureUrl, scopeFits } from '@/lib/muebleUtils'
 import {
   SHAPE_FIELDS, SHAPE_LABELS, LIMITS, resolveShape, defaultLengthsFor, validateDimensions,
   buildSpace, findFreeSpot,
 } from '@/lib/muebleGeometry'
-import MuebleSummaryView from '@/components/mueble/MuebleSummaryView'
 import MuebleShapePlan from '@/components/mueble/MuebleShapePlan'
 import { ArrowIcon, PawIcon } from '@/components/mueble/MuebleIcons'
 
@@ -23,7 +22,7 @@ const MuebleStage3D = dynamic(() => import('@/components/mueble/MuebleStage3D'),
   loading: () => <div className="mueble-stage3d mueble-stage3d--loading">Cargando vista 3D…</div>,
 })
 
-const TOTAL_STEPS = 5
+const TOTAL_STEPS = 4
 const AMBIENT_ICONS = { sala: '🛋️', habitacion: '🛏️', patio: '🌿' }
 
 function StepNav({ step, label, onBack }) {
@@ -54,17 +53,12 @@ function Swatch({ finish, active, onClick }) {
 function WelcomeCard({ designs, onStart }) {
   return (
     <div className="mueble-card">
-      <div className="mueble-hero-visual">
-        <div className="mueble-hero-visual__center">
-          <div className="mueble-hero-visual__badge">Nuevo</div>
-          <div className="mueble-hero-visual__shelf" />
-        </div>
-      </div>
+      <div className="mueble-hero-visual" style={{ background: 'transparent url(/gatitos.png) center / contain no-repeat' }} />
       <div className="mueble-hero-body">
         <span className="mueble-sub-title">Arma tu mueble <PawIcon /></span>
         <h2 className="mueble-hero-body__title">Diseñemos cómo<br />quedaría en casa</h2>
         <p className="mueble-hero-body__desc">
-          Muebles de madera hechos a mano para que tu gato trepe, duerma y vigile desde lo alto.
+          Prototipos en desarrollo para que tu gato trepe, duerma y vigile desde lo alto.
           Elige tu espacio, escribe sus medidas y acomoda los muebles como te gusten.
         </p>
         <div className="mueble-hero-designs">
@@ -75,7 +69,7 @@ function WelcomeCard({ designs, onStart }) {
                 : <span className="mueble-hero-designs__fallback">🪵</span>
               }
               <span className="mueble-hero-designs__name">{d.name}</span>
-              <span className="mueble-hero-designs__price">${d.price}</span>
+              <span className="mueble-hero-designs__price">Prototipo</span>
             </div>
           ))}
         </div>
@@ -221,7 +215,7 @@ function DesignView({
   ambient, layout, space, heightCm, wallFinishes, floorFinish, finishes, floors, designs, designsByKey,
   items, lastAddedId, focusWall, onFocusWall, onAddDesign, onDropDesign, onMoveItem,
   onRemoveItem, onRotateItem, onSetWallFinish, onApplyFinishAll, onSetFloor, stageApiRef,
-  totalPrice, notice, onBack, submitting, orderError, onConfirm,
+  notice, onBack,
 }) {
   const [tab, setTab] = useState('muebles')
   const counts = useMemo(() => {
@@ -302,7 +296,7 @@ function DesignView({
                   <span className="mueble-catalog-card__name">{d.name}</span>
                   <span className="mueble-catalog-card__mount">{d.mount === 'floor' ? 'De piso' : 'De pared'}</span>
                   <span className="mueble-catalog-card__price">
-                    ${d.price}<span className="mueble-only-desktop"> · arrastra o toca</span>
+                    Prototipo<span className="mueble-only-desktop"> · arrastra o toca</span>
                   </span>
                 </div>
               ))}
@@ -348,43 +342,21 @@ function DesignView({
             <div className="mueble-summary-divider" />
             {counts.size === 0 && <span className="mueble-hint-text">Aún no colocas muebles.</span>}
             {[...counts.entries()].map(([name, n]) => {
-              const price = items.find(it => it.name === name)?.price || 0
               return (
                 <div key={name} className="mueble-summary-row">
-                  <span>{n} {name}{n > 1 ? 's' : ''} × ${price}</span>
-                  <span>${(n * price).toFixed(2)}</span>
+                  <span>{n} {name}{n > 1 ? 's' : ''}</span>
                 </div>
               )
             })}
             <div className="mueble-summary-divider" />
-            <div className="mueble-summary-total">
-              <span>Total</span>
-              <span>${totalPrice.toFixed(2)}</span>
-            </div>
-            {orderError && <span className="mueble-error">{orderError}</span>}
-            <button className="mueble-btn mueble-only-desktop" onClick={onConfirm} disabled={submitting || !items.length}>
-              {submitting ? 'Procesando...' : <>Ver mi diseño final <ArrowIcon /></>}
-            </button>
           </div>
         </div>
       </div>
 
-      {/* Celular: total y siguiente paso siempre a la vista */}
-      <div className="mueble-mobile-bar">
-        <div className="mueble-mobile-bar__total">
-          <span>Total</span>
-          <strong>${totalPrice.toFixed(2)}</strong>
-        </div>
-        <button className="mueble-btn" onClick={onConfirm} disabled={submitting || !items.length}>
-          {submitting ? 'Procesando...' : <>Ver mi diseño final <ArrowIcon /></>}
-        </button>
-      </div>
-      {orderError && <span className="mueble-error mueble-only-mobile" style={{ padding: '0 16px 12px' }}>{orderError}</span>}
     </div>
   )
 }
 
-const round1 = n => Math.round(Number(n) * 10) / 10
 
 // ── Main ───────────────────────────────────────────────────────────
 export default function MuebleConfigurator() {
@@ -392,10 +364,8 @@ export default function MuebleConfigurator() {
     fetchPolicy: 'network-only',
     errorPolicy: 'all',
   })
-  const [createDraft] = useMutation(CREATE_DRAFT_MUEBLE_ORDER)
-  const [getUploadUrl] = useMutation(GET_MUEBLE_UPLOAD_URL)
 
-  const [step, setStep] = useState('hero') // hero | ambient | layout | dims | design | confirm
+  const [step, setStep] = useState('hero') // hero | ambient | layout | dims | design
   const firstStepRef = useRef(true)
   // Con el menú y el pie del sitio, cada paso nuevo debe empezar arriba
   useEffect(() => {
@@ -410,7 +380,6 @@ export default function MuebleConfigurator() {
     }
     window.scrollTo({ top: 0, behavior: 'auto' })
   }, [step])
-  const [draftCode, setDraftCode] = useState(null)
   const [ambientKey, setAmbientKey] = useState(null)
   const [layoutKey, setLayoutKey] = useState(null)
   const [lengthInputs, setLengthInputs] = useState([])
@@ -422,8 +391,6 @@ export default function MuebleConfigurator() {
   const [focusWall, setFocusWall] = useState(null)
   const [notice, setNotice] = useState('')
   const [lastAddedId, setLastAddedId] = useState(null)
-  const [orderError, setOrderError] = useState('')
-  const [submitting, setSubmitting] = useState(false)
 
   const idCounter = useRef(0)
   const stageApiRef = useRef(null)
@@ -467,7 +434,6 @@ export default function MuebleConfigurator() {
   const wallFinishes = (space?.walls || []).map((_, i) => finishByKey.get(wallFinishKeys[i]) || finishes[0] || null)
   const floorFinish = floors.find(f => f.key === floorFinishKey) || floors[0] || null
 
-  const totalPrice = calcMueblePrice(items)
 
   const showNotice = useCallback((msg) => {
     setNotice(msg)
@@ -578,78 +544,6 @@ export default function MuebleConfigurator() {
   const setWallFinish = (i, key) => setWallFinishKeys(prev => prev.map((k, j) => (j === i ? key : k)))
   const applyFinishAll = (key) => setWallFinishKeys(prev => prev.map(() => key))
 
-  // ── Pedido ──
-  const uploadShot = async (dataUrl, name) => {
-    const blob = await (await fetch(dataUrl)).blob()
-    const filename = `drafts/mueble-snapshots/tmp_${Date.now()}_${name}.jpg`
-    const { data: urlData } = await getUploadUrl({ variables: { filename, contentType: 'image/jpeg' } })
-    if (!urlData?.getMuebleUploadUrl) return ''
-    const res = await fetch(urlData.getMuebleUploadUrl.uploadUrl, {
-      method: 'PUT', body: blob, headers: { 'Content-Type': 'image/jpeg' },
-    })
-    return res.ok ? urlData.getMuebleUploadUrl.key : ''
-  }
-
-  const handleOrder = async () => {
-    setOrderError('')
-    if (!items.length) {
-      setOrderError('Coloca al menos un mueble antes de continuar.')
-      return
-    }
-    setSubmitting(true)
-    try {
-      // Fotos: general + de frente de cada pared con muebles (el pedido sigue aunque fallen)
-      let snapshotKey = ''
-      const wallSnapshots = []
-      try {
-        // deja pintar "Procesando..." antes de tomar las fotos (la captura bloquea un momento)
-        await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)))
-        const wallsWithItems = [...new Set(items.filter(i => i.mount !== 'floor').map(i => i.wallIndex))].sort((a, b) => a - b)
-        const shots = stageApiRef.current?.capture([
-          { type: 'overview' },
-          ...wallsWithItems.map(index => ({ type: 'wall', index })),
-        ]) || []
-        // todas las fotos se suben a la vez, no una tras otra
-        const keys = await Promise.all(shots.map(s =>
-          uploadShot(s.dataUrl, s.type === 'wall' ? `p${s.index + 1}` : 'general').catch(() => '')))
-        shots.forEach((s, i) => {
-          if (!keys[i]) return
-          if (s.type === 'overview') snapshotKey = keys[i]
-          else wallSnapshots.push({ wallIndex: s.index, url: keys[i] })
-        })
-      } catch { /* fotos opcionales */ }
-
-      const payloadItems = items.map(it => (it.mount === 'floor'
-        ? { designKey: it.designKey, price: it.price, floorXCm: round1(it.floorXCm), floorZCm: round1(it.floorZCm), rotationDeg: it.rotationDeg || 0 }
-        : { designKey: it.designKey, price: it.price, wallIndex: it.wallIndex, xCm: round1(it.xCm), yCm: round1(it.yCm), rotationDeg: 0 }))
-
-      const { data: draftData } = await createDraft({
-        variables: {
-          input: {
-            space: {
-              ambientKey: ambient.key,
-              layoutKey: layout.key,
-              lengthsCm: lengthsNum,
-              heightCm,
-              wallFinishKeys: wallFinishes.map(f => f?.key || ''),
-              floorFinishKey: floorFinish?.key || '',
-            },
-            items: payloadItems,
-            totalPrice,
-            snapshotImageUrl: snapshotKey,
-            wallSnapshots,
-            _trap: '',
-          },
-        },
-      })
-      setDraftCode(draftData.createDraftMuebleOrder.code)
-      setStep('confirm')
-    } catch (err) {
-      setOrderError(err.message || 'Error al crear el pedido. Intenta de nuevo.')
-    } finally {
-      setSubmitting(false)
-    }
-  }
 
   if (loading) return (
     <div className="mueble-page">
@@ -662,10 +556,6 @@ export default function MuebleConfigurator() {
       <div className="mueble-loading"><p>Error cargando la configuración. Recarga la página.</p></div>
     </div>
   )
-
-  if (step === 'confirm' && draftCode) {
-    return <MuebleSummaryView code={draftCode} onBack={() => setStep('design')} />
-  }
 
   return (
     <div className="mueble-page">
@@ -730,12 +620,8 @@ export default function MuebleConfigurator() {
           onApplyFinishAll={applyFinishAll}
           onSetFloor={setFloorFinishKey}
           stageApiRef={stageApiRef}
-          totalPrice={totalPrice}
           notice={notice}
           onBack={() => setStep('dims')}
-          submitting={submitting}
-          orderError={orderError}
-          onConfirm={handleOrder}
         />
       )}
     </div>
