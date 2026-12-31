@@ -14,6 +14,7 @@ import {
 import { useAdminContext } from '@/lib/useAdminContext'
 import { SHAPES, SHAPE_LABELS, SHAPE_FIELDS, DEFAULT_LENGTHS, buildSpace } from '@/lib/muebleGeometry'
 import MuebleShapePlan from '@/components/mueble/MuebleShapePlan'
+import FurnitureColorPartsEditor from '@/components/admin/FurnitureColorPartsEditor'
 
 const SCOPE_LABELS = { interior: 'Interior', exterior: 'Exterior (patio)', both: 'Interior y exterior' }
 
@@ -272,6 +273,11 @@ function FurnitureForm({ form, setForm, onSave, onCancel, isEdit, uploadingGlb, 
           <input type="checkbox" checked={!!form.available} onChange={e => setForm(f => ({ ...f, available: e.target.checked }))} />
         </Field>
       </div>
+      <FurnitureColorPartsEditor
+        glbUrl={form.glbUrl}
+        value={form.colorParts || []}
+        onChange={parts => setForm(f => ({ ...f, colorParts: parts }))}
+      />
       <FormActions onSave={onSave} onCancel={onCancel} isEdit={isEdit} label="Guardar diseño" />
     </div>
   )
@@ -454,7 +460,7 @@ export default function MuebleCatalogSection() {
   }
 
   // ── Diseños de mueble ──
-  const fd = useCrudForm({ key: '', name: '', glbUrl: '', thumbnailUrl: '', widthCm: 30, heightCm: 30, depthCm: 15, price: 20, mount: 'wall', scope: 'interior', available: true, order: 0 })
+  const fd = useCrudForm({ key: '', name: '', glbUrl: '', thumbnailUrl: '', widthCm: 30, heightCm: 30, depthCm: 15, price: 20, mount: 'wall', scope: 'interior', available: true, order: 0, colorParts: [] })
   const [glbUploading, setGlbUploading]     = useState(false)
   const [thumbUploading, setThumbUploading] = useState(false)
   const saveFurniture = async () => {
@@ -466,6 +472,10 @@ export default function MuebleCatalogSection() {
         widthCm: parseFloat(f.widthCm), heightCm: parseFloat(f.heightCm), depthCm: parseFloat(f.depthCm),
         price: parseFloat(f.price), mount: f.mount || 'wall', scope: f.scope || 'interior',
         available: !!f.available, order: parseInt(f.order) || 0,
+        colorParts: (f.colorParts || []).map(p => ({
+          key: p.key, label: p.label,
+          options: (p.options || []).map(o => ({ name: o.name, hex: o.hex })),
+        })),
       }
       if (fd.editingId) await updateFurniture({ variables: { id: fd.editingId, input } })
       else await createFurniture({ variables: { input } })

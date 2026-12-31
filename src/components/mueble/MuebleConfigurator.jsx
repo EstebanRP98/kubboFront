@@ -5,16 +5,21 @@
 
 import React, { useState, useRef, useMemo, useCallback, useEffect } from 'react'
 import dynamic from 'next/dynamic'
-import { useQuery } from '@apollo/client'
+import Link from 'next/link'
+import { useQuery, useMutation, useLazyQuery } from '@apollo/client'
 
-import { GET_MUEBLE_CONFIG } from '@/lib/muebleQueries'
-import { finishTextureUrl, scopeFits } from '@/lib/muebleUtils'
+import { GET_MUEBLE_CONFIG, GET_MUEBLE_UPLOAD_URL } from '@/lib/muebleQueries'
+import { finishTextureUrl, scopeFits, defaultItemColors, itemColorList, groupItems } from '@/lib/muebleUtils'
 import {
   SHAPE_FIELDS, SHAPE_LABELS, LIMITS, resolveShape, defaultLengthsFor, validateDimensions,
   buildSpace, findFreeSpot,
 } from '@/lib/muebleGeometry'
 import MuebleShapePlan from '@/components/mueble/MuebleShapePlan'
 import { ArrowIcon, PawIcon } from '@/components/mueble/MuebleIcons'
+import { MuebleColorModal, MuebleColorChips } from '@/components/mueble/MuebleColors'
+import LibrarySaveModal from '@/components/inspirate/LibrarySaveModal'
+import { GET_LIBRARY_DESIGN, TRACK_LIBRARY_EVENT, ADMIN_SAVE_LIBRARY_DESIGN } from '@/lib/libraryQueries'
+import { getDeviceId, hasAdminSession, adminContext } from '@/lib/libraryUtils'
 
 // three.js/WebGL necesita window/document — nunca en SSR
 const MuebleStage3D = dynamic(() => import('@/components/mueble/MuebleStage3D'), {
@@ -50,7 +55,7 @@ function Swatch({ finish, active, onClick }) {
 }
 
 // ── Bienvenida ───────────────────────────────────────────────────
-function WelcomeCard({ designs, onStart }) {
+function WelcomeCard({ designs, onStart, notice }) {
   return (
     <div className="mueble-card">
       <div className="mueble-hero-visual" style={{ background: 'transparent url(/gatitos.png) center / contain no-repeat' }} />
@@ -73,7 +78,11 @@ function WelcomeCard({ designs, onStart }) {
             </div>
           ))}
         </div>
-        <button className="mueble-btn" onClick={onStart}>Diseñar mi espacio <ArrowIcon /></button>
+        <div className="mueble-hero-body__actions">
+          <button className="mueble-btn" onClick={onStart}>Diseñar mi espacio <ArrowIcon /></button>
+          <Link className="mueble-btn mueble-btn--outline" href="/inspirate">Inspírate con MyKubbo <ArrowIcon /></Link>
+        </div>
+        {notice && <span className="mueble-notice">{notice}</span>}
         <span className="mueble-hero-body__note">Sin cuenta ni registro · vista ilustrada, no es tu foto real</span>
       </div>
     </div>
@@ -214,15 +223,21 @@ function DimsStep({ shape, outdoor, lengthInputs, onLength, heightInput, onHeigh
 function DesignView({
   ambient, layout, space, heightCm, wallFinishes, floorFinish, finishes, floors, designs, designsByKey,
   items, lastAddedId, focusWall, onFocusWall, onAddDesign, onDropDesign, onMoveItem,
-  onRemoveItem, onRotateItem, onSetWallFinish, onApplyFinishAll, onSetFloor, stageApiRef,
-  notice, onBack,
+  onRemoveItem, onRotateItem, onSetItemColors, onSetWallFinish, onApplyFinishAll, onSetFloor, stageApiRef,
+  notice, onBack, canSaveLibrary, onSaveLibrary,
 }) {
   const [tab, setTab] = useState('muebles')
-  const counts = useMemo(() => {
-    const m = new Map()
-    items.forEach(it => m.set(it.name, (m.get(it.name) || 0) + 1))
-    return m
-  }, [items])
+  const [saveOpen, setSaveOpen] = useState(false)
+  const closeSave = useCallback(() => setSaveOpen(false), [])
+  const groups = useMemo(
+    () => groupItems(items, it => itemColorList(it, designsByKey.get(it.designKey))),
+    [items, designsByKey],
+  )
+  // Lápiz ✏️ del mueble seleccionado → ventana de colores
+  const [paintId, setPaintId] = useState(null)
+  const closePaint = useCallback(() => setPaintId(null), [])
+  const paintItem = items.find(it => it.id === paintId)
+  const paintDesign = paintItem && designsByKey.get(paintItem.designKey)
   const stageBoxRef = useRef(null)
   // En celular, al tocar un mueble del catálogo la página sube hasta la escena para verlo aparecer
   const addFromCatalog = (key) => {
@@ -256,6 +271,7 @@ function DesignView({
             onDropDesign={onDropDesign}
             apiRef={stageApiRef}
             selectId={lastAddedId}
+            onEditColors={setPaintId}
           />
         </div>
 
@@ -269,6 +285,7 @@ function DesignView({
           </div>
 
           {notice && <span className="mueble-notice">{notice}</span>}
+
 
           <div className={`mueble-panel-section ${tab === 'muebles' ? 'is-active' : ''}`}>
             <span className="mueble-panel-section__label">Muebles</span>
@@ -340,23 +357,41 @@ function DesignView({
             <div className="mueble-summary-row"><span>Paredes</span><span>{space.walls.map(w => Math.round(w.lengthCm)).join(' · ')} cm · alto {heightCm}</span></div>
             <div className="mueble-summary-row"><span>Piso</span><span>{floorFinish?.name}</span></div>
             <div className="mueble-summary-divider" />
-            {counts.size === 0 && <span className="mueble-hint-text">Aún no colocas muebles.</span>}
-            {[...counts.entries()].map(([name, n]) => {
-              return (
-                <div key={name} className="mueble-summary-row">
-                  <span>{n} {name}{n > 1 ? 's' : ''}</span>
-                </div>
-              )
-            })}
-            <div className="mueble-summary-divider" />
+            {groups.length === 0 && <span className="mueble-hint-text">Aún no colocas muebles.</span>}
+            {groups.map(g => (
+              <div key={g.key} className="mueble-summary-row">
+                <span>
+                  {g.count} {g.name}{g.count > 1 ? 's' : ''}
+                  <MuebleColorChips colors={g.colors} />
+                </span>
+              </div>
+            ))}
+            {canSaveLibrary && (
+              <button type="button" className="mueble-link-btn" onClick={() => setSaveOpen(true)} disabled={!items.length}>
+                Guardar en la biblioteca «Inspírate» (admin)
+              </button>
+            )}
           </div>
         </div>
       </div>
+
+      {saveOpen && <LibrarySaveModal onSave={onSaveLibrary} onClose={closeSave} />}
+
+      {paintItem && (
+        <MuebleColorModal
+          key={paintItem.id}
+          design={paintDesign}
+          colors={paintItem.colors}
+          onSave={colors => { onSetItemColors(paintItem.id, colors); closePaint() }}
+          onClose={closePaint}
+        />
+      )}
 
     </div>
   )
 }
 
+const round1 = n => Math.round(Number(n) * 10) / 10
 
 // ── Main ───────────────────────────────────────────────────────────
 export default function MuebleConfigurator() {
@@ -364,6 +399,12 @@ export default function MuebleConfigurator() {
     fetchPolicy: 'network-only',
     errorPolicy: 'all',
   })
+  const [getUploadUrl] = useMutation(GET_MUEBLE_UPLOAD_URL)
+  const [fetchLibraryDesign] = useLazyQuery(GET_LIBRARY_DESIGN, { fetchPolicy: 'network-only' })
+  const [trackLibraryEvent] = useMutation(TRACK_LIBRARY_EVENT)
+  const [saveLibraryDesign] = useMutation(ADMIN_SAVE_LIBRARY_DESIGN)
+  const [libraryLoading, setLibraryLoading] = useState(false)
+  const [canSaveLibrary, setCanSaveLibrary] = useState(false)
 
   const [step, setStep] = useState('hero') // hero | ambient | layout | dims | design
   const firstStepRef = useRef(true)
@@ -507,7 +548,7 @@ export default function MuebleConfigurator() {
         rotationDeg: 0,
       }
     }
-    const cand = { id: 0, designKey, name: design.name, price: design.price, ...base }
+    const cand = { id: 0, designKey, name: design.name, price: design.price, colors: defaultItemColors(design), ...base }
     const spot = findFreeSpot(cand, design, space, heightCm, items, designsByKey)
     if (!spot) {
       showNotice(`No hay espacio libre para «${design.name}». Quita o mueve otro mueble.`)
@@ -524,6 +565,10 @@ export default function MuebleConfigurator() {
 
   const moveItem = useCallback((id, patch) => {
     setItems(prev => prev.map(it => (it.id === id ? { ...it, ...patch } : it)))
+  }, [])
+
+  const setItemColors = useCallback((id, colors) => {
+    setItems(prev => prev.map(it => (it.id === id ? { ...it, colors: { ...(it.colors || {}), ...colors } } : it)))
   }, [])
 
   const removeItem = useCallback((id) => {
@@ -544,8 +589,149 @@ export default function MuebleConfigurator() {
   const setWallFinish = (i, key) => setWallFinishKeys(prev => prev.map((k, j) => (j === i ? key : k)))
   const applyFinishAll = (key) => setWallFinishKeys(prev => prev.map(() => key))
 
+  // ── Capturas de biblioteca ──
+  const uploadShot = async (dataUrl, name) => {
+    const blob = await (await fetch(dataUrl)).blob()
+    const filename = `drafts/mueble-snapshots/tmp_${Date.now()}_${name}.jpg`
+    const { data: urlData } = await getUploadUrl({ variables: { filename, contentType: 'image/jpeg' } })
+    if (!urlData?.getMuebleUploadUrl) return ''
+    const res = await fetch(urlData.getMuebleUploadUrl.uploadUrl, {
+      method: 'PUT', body: blob, headers: { 'Content-Type': 'image/jpeg' },
+    })
+    return res.ok ? urlData.getMuebleUploadUrl.key : ''
+  }
 
-  if (loading) return (
+  // Fotos: general + de frente de cada pared con muebles (si fallan, se sigue sin fotos)
+  const takePhotos = async () => {
+    const out = { snapshotKey: '', wallSnapshots: [] }
+    try {
+      // deja pintar "Procesando..." antes de tomar las fotos (la captura bloquea un momento)
+      await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)))
+      const wallsWithItems = [...new Set(items.filter(i => i.mount !== 'floor').map(i => i.wallIndex))].sort((a, b) => a - b)
+      const shots = stageApiRef.current?.capture([
+        { type: 'overview' },
+        ...wallsWithItems.map(index => ({ type: 'wall', index })),
+      ]) || []
+      // todas las fotos se suben a la vez, no una tras otra
+      const keys = await Promise.all(shots.map(s =>
+        uploadShot(s.dataUrl, s.type === 'wall' ? `p${s.index + 1}` : 'general').catch(() => '')))
+      shots.forEach((s, i) => {
+        if (!keys[i]) return
+        if (s.type === 'overview') out.snapshotKey = keys[i]
+        else out.wallSnapshots.push({ wallIndex: s.index, url: keys[i] })
+      })
+    } catch { /* fotos opcionales */ }
+    return out
+  }
+
+  const payloadItems = () => items.map(it => {
+    const colors = itemColorList(it, designsByKey.get(it.designKey)).map(c => ({ part: c.part, name: c.name }))
+    return it.mount === 'floor'
+      ? { designKey: it.designKey, price: it.price, floorXCm: round1(it.floorXCm), floorZCm: round1(it.floorZCm), rotationDeg: it.rotationDeg || 0, colors }
+      : { designKey: it.designKey, price: it.price, wallIndex: it.wallIndex, xCm: round1(it.xCm), yCm: round1(it.yCm), rotationDeg: 0, colors }
+  })
+
+  const spaceInput = () => ({
+    ambientKey: ambient.key,
+    layoutKey: layout.key,
+    lengthsCm: lengthsNum,
+    heightCm,
+    wallFinishKeys: wallFinishes.map(f => f?.key || ''),
+    floorFinishKey: floorFinish?.key || '',
+  })
+
+
+  // ── Biblioteca «Inspírate con MyKubbo» (VISION.md §39) ──
+  // Admin: guarda el diseño actual (fotos + posiciones) y devuelve su slug
+  const saveToLibrary = async ({ title, creatorName, creatorInstagram }) => {
+    const { snapshotKey, wallSnapshots } = await takePhotos()
+    const photos = [
+      ...(snapshotKey ? [{ kind: 'general', key: snapshotKey }] : []),
+      ...wallSnapshots.map(w => ({ kind: 'wall', wallIndex: w.wallIndex, key: w.url })),
+    ]
+    try {
+      const { data: saved } = await saveLibraryDesign({
+        variables: { input: { title, creatorName, creatorInstagram, space: spaceInput(), items: payloadItems(), photos } },
+        context: adminContext(),
+      })
+      return saved.adminSaveLibraryDesign.slug
+    } catch (err) {
+      if (/autorizado/i.test(err.message)) throw new Error('Tu sesión de admin venció. Vuelve a entrar en /admin.')
+      throw err
+    }
+  }
+
+  // «Usar este diseño»: /mueble?biblioteca={slug} entra directo al paso 4 con todo colocado.
+  // Lo que ya no esté disponible se quita sin avisar; acabados que ya no existen → los del ambiente.
+  const loadLibraryDesign = (lib) => {
+    const amb = ambients.find(a => a.key === lib.ambientKey)
+    const lay = amb && allLayouts.find(l => l.key === lib.space.layoutKey && (!l.ambients?.length || l.ambients.includes(amb.key)))
+    if (!amb || !lay) { showNotice('Ese diseño ya no está disponible. Arma tu espacio desde cero.'); return }
+    const out = !!amb.outdoor
+    const shp = resolveShape(lay)
+    const lengths = lib.space.lengthsCm.map(Number)
+    const h = Number(lib.space.heightCm)
+    setAmbientKey(amb.key)
+    setLayoutKey(lay.key)
+    setLengthInputs(lengths.map(String))
+    setHeightInput(String(h))
+    if (!validateDimensions(shp, lengths, h, out).ok) { setStep('dims'); return }
+
+    const sp = buildSpace(shp, lengths)
+    const wallKeys = new Set(allFinishes.filter(f => scopeFits(f.scope, out)).map(f => f.key))
+    const floorKeys = allFloors.filter(f => scopeFits(f.scope, out)).map(f => f.key)
+    const defWall = wallKeys.has(amb.defaultWallFinishKey) ? amb.defaultWallFinishKey : [...wallKeys][0]
+    setWallFinishKeys(sp.walls.map((_, i) => (wallKeys.has(lib.space.wallFinishKeys[i]) ? lib.space.wallFinishKeys[i] : defWall)))
+    setFloorFinishKey(floorKeys.includes(lib.space.floorFinishKey) ? lib.space.floorFinishKey
+      : floorKeys.includes(amb.defaultFloorFinishKey) ? amb.defaultFloorFinishKey : floorKeys[0])
+
+    const kept = []
+    for (const it of lib.items) {
+      const d = designsByKey.get(it.designKey)
+      if (!d || !scopeFits(d.scope, out)) continue
+      const mount = d.mount === 'floor' ? 'floor' : 'wall'
+      if (mount === 'wall' && !sp.walls[it.wallIndex]) continue
+      const colors = defaultItemColors(d)
+      for (const c of it.colors || []) {
+        if (d.colorParts?.some(p => p.key === c.part && p.options?.some(o => o.name === c.name))) colors[c.part] = c.name
+      }
+      const cand = {
+        id: 0, designKey: d.key, name: d.name, price: d.price, colors, mount,
+        ...(mount === 'floor'
+          ? { wallIndex: 0, floorXCm: it.floorXCm ?? 0, floorZCm: it.floorZCm ?? 0, rotationDeg: it.rotationDeg || 0 }
+          : { wallIndex: it.wallIndex, xCm: it.xCm, yCm: it.yCm, rotationDeg: 0 }),
+      }
+      const fit = findFreeSpot(cand, d, sp, h, kept, designsByKey)
+      if (fit) kept.push({ ...fit, id: ++idCounter.current })
+    }
+    setItems(kept)
+    setFocusWall(sp.backWallIndex)
+    setStep('design')
+    showNotice(`Cargamos «${lib.title}». Muévelo, cambia colores o agrega muebles a tu gusto.`)
+  }
+
+  const libraryRequested = useRef(false)
+  useEffect(() => {
+    setCanSaveLibrary(hasAdminSession())
+    if (!data || libraryRequested.current) return
+    const slug = new URLSearchParams(window.location.search).get('biblioteca')
+    if (!slug) return
+    libraryRequested.current = true
+    setLibraryLoading(true)
+    fetchLibraryDesign({ variables: { slug } })
+      .then(({ data: res }) => {
+        const lib = res?.libraryDesign
+        if (!lib) { showNotice('Ese diseño ya no está disponible. Arma tu espacio desde cero.'); return }
+        loadLibraryDesign(lib)
+        const deviceId = getDeviceId()
+        if (deviceId) trackLibraryEvent({ variables: { slug, type: 'use', deviceId } }).catch(() => {})
+      })
+      .catch(() => showNotice('No pudimos cargar ese diseño. Arma tu espacio desde cero.'))
+      .finally(() => setLibraryLoading(false))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data])
+
+  if (loading || libraryLoading) return (
     <div className="mueble-page">
       <div className="mueble-loading"><div className="mueble-loading__spinner" /><p>Cargando...</p></div>
     </div>
@@ -557,10 +743,11 @@ export default function MuebleConfigurator() {
     </div>
   )
 
+
   return (
     <div className="mueble-page">
       {step === 'hero' && (
-        <WelcomeCard designs={allDesigns} onStart={() => setStep('ambient')} />
+        <WelcomeCard designs={allDesigns} onStart={() => setStep('ambient')} notice={notice} />
       )}
       {step === 'ambient' && (
         <AmbientStep
@@ -616,12 +803,15 @@ export default function MuebleConfigurator() {
           onMoveItem={moveItem}
           onRemoveItem={removeItem}
           onRotateItem={rotateItem}
+          onSetItemColors={setItemColors}
           onSetWallFinish={setWallFinish}
           onApplyFinishAll={applyFinishAll}
           onSetFloor={setFloorFinishKey}
           stageApiRef={stageApiRef}
           notice={notice}
           onBack={() => setStep('dims')}
+          canSaveLibrary={canSaveLibrary}
+          onSaveLibrary={saveToLibrary}
         />
       )}
     </div>

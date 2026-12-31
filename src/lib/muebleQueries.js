@@ -16,6 +16,7 @@ export const GET_MUEBLE_CONFIG = gql`
     }
     furnitureDesigns {
       id key name glbUrl thumbnailUrl widthCm heightCm depthCm price mount scope available order
+      colorParts { key label options { name hex } }
     }
   }
 `
@@ -37,7 +38,7 @@ export const GET_DRAFT_MUEBLE_ORDER = gql`
       id code widthCm heightCm totalPrice snapshotImageUrl status expiresAt createdAt
       wallType { key name }
       wallFinish { key name kind colorHex textureUrl }
-      items { designKey name glbUrl xCm yCm price mount wallIndex floorXCm floorZCm rotationDeg widthCm heightCm depthCm }
+      items { designKey name glbUrl xCm yCm price mount wallIndex floorXCm floorZCm rotationDeg widthCm heightCm depthCm colors { part label name hex } }
       ${MUEBLE_SPACE_FIELDS}
     }
   }

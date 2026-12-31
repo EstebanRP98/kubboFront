@@ -9,6 +9,7 @@ import {
   GET_PENDING_MUEBLE_ORDERS, GET_CONFIRMED_MUEBLE_ORDERS, CONFIRM_MUEBLE_ORDER, DELETE_DRAFT_MUEBLE_ORDER,
 } from '@/lib/adminQueries'
 import { buildSpace, describePlacement, SHAPE_LABELS } from '@/lib/muebleGeometry'
+import { groupItems } from '@/lib/muebleUtils'
 import { useAdminContext } from '@/lib/useAdminContext'
 
 function timeLeft(expiresAt) {
@@ -132,17 +133,30 @@ function muebleOrderDesc(order) {
 
 function MuebleItemsList({ items }) {
   if (!items?.length) return <span style={{ color: '#9399a6', fontSize: 12 }}>—</span>
-  const counts = new Map()
-  items.forEach(i => counts.set(i.name, (counts.get(i.name) || 0) + 1))
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 8px', alignItems: 'center' }}>
-      {[...counts.entries()].map(([name, n], i) => (
-        <span key={i} style={{ fontSize: 12, color: '#686677' }}>
+      {groupItems(items).map((g, i) => (
+        <span key={g.key} style={{ fontSize: 12, color: '#686677', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
           {i > 0 && <span style={{ color: '#d0ccd8', marginRight: 2 }}>·</span>}
-          {n}× {name}
+          {g.count}× {g.name}
+          {g.colors.length > 0 && <MuebleColorDots colors={g.colors} />}
         </span>
       ))}
     </div>
+  )
+}
+
+// Colores elegidos por el cliente para cada parte del mueble (VISION.md Parte 4)
+function MuebleColorDots({ colors, withText = false }) {
+  return (
+    <span style={{ display: 'inline-flex', flexWrap: 'wrap', alignItems: 'center', gap: '2px 8px' }}>
+      {colors.map(c => (
+        <span key={c.part} title={`${c.label}: ${c.name}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>
+          <span style={{ width: 11, height: 11, borderRadius: '50%', background: c.hex, border: '1px solid rgba(0,0,0,.15)', display: 'inline-block' }} />
+          {withText && <span>{c.label}: {c.name}</span>}
+        </span>
+      ))}
+    </span>
   )
 }
 
@@ -176,7 +190,12 @@ function MuebleSpaceDetail({ space, items, wallSnapshots, onOpenPhoto, code, sty
           {(items || []).map((it, i) => {
             const design = { key: it.designKey, mount: it.mount, widthCm: it.widthCm || 0, heightCm: it.heightCm || 0, depthCm: it.depthCm || 0 }
             const where = geo ? describePlacement(it, design, geo, space.heightCm) : ''
-            return <li key={i}><strong style={{ color: '#002169' }}>{it.name}</strong>{where ? ` · ${where}` : ''}</li>
+            return (
+              <li key={i}>
+                <strong style={{ color: '#002169' }}>{it.name}</strong>{where ? ` · ${where}` : ''}
+                {it.colors?.length > 0 && <div><MuebleColorDots colors={it.colors} withText /></div>}
+              </li>
+            )
           })}
         </ol>
       </div>

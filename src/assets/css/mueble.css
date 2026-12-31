@@ -825,3 +825,78 @@
   .mueble-nav__step { font-size: 12px; }
   .mueble-panel-tabs button { font-size: 14px; }
 }
+
+/* ── Colores por parte del mueble (VISION.md Parte 4) ───────────── */
+.mueble-color-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--tg-border-3);
+  border-radius: 16px;
+  background: var(--tg-color-white-default);
+}
+.mueble-color-picker__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mueble-color-picker__head .mueble-panel-section__label { font-size: 17px; }
+.mueble-color-picker__close {
+  width: 30px; height: 30px; flex: none;
+  border-radius: 50%;
+  border: 1px solid var(--tg-border-3);
+  background: #fff;
+  color: var(--tg-heading-color);
+  font-size: 18px; line-height: 1;
+  cursor: pointer;
+}
+.mueble-color-picker__part { display: flex; flex-direction: column; gap: 6px; }
+.mueble-color-picker__label { font-size: 13px; color: var(--tg-body-color); }
+.mueble-color-picker__label strong { color: var(--tg-heading-color); font-weight: var(--tg-fw-semi-bold); }
+.mueble-color-picker__swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+.mueble-color-picker__swatch {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  border: 2px solid var(--tg-color-white-default);
+  box-shadow: 0 0 0 1px var(--tg-border-3);
+  cursor: pointer;
+  padding: 0;
+  transition: box-shadow .15s ease, transform .15s ease;
+}
+.mueble-color-picker__swatch:hover { transform: scale(1.06); }
+.mueble-color-picker__swatch.active { box-shadow: 0 0 0 2px var(--tg-theme-primary); }
+
+.mueble-color-chips { display: flex; flex-wrap: wrap; gap: 2px 10px; margin-top: 2px; font-size: 12px; color: var(--tg-body-color); }
+.mueble-color-chips__item { display: inline-flex; align-items: center; gap: 4px; }
+.mueble-color-chips__dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, .15); display: inline-block; }
+.mueble-summary-row > span:first-child { display: flex; flex-direction: column; }
+.mueble-summary-row .mueble-color-chips,
+.mueble-summary-row .mueble-color-chips span { text-align: left; color: var(--tg-body-color); font-weight: var(--tg-fw-regular); }
+
+/* Ventana de colores (lápiz ✏️ del mueble seleccionado) */
+.mueble-color-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000; /* encima de la barra fija del celular (990) */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(20, 16, 40, .45);
+}
+.mueble-color-modal .mueble-color-picker {
+  width: 100%;
+  max-width: 380px;
+  padding: 20px;
+  box-shadow: 0 18px 50px rgba(20, 16, 40, .25);
+}
+.mueble-color-picker__actions { display: flex; gap: 10px; margin-top: 4px; }
+.mueble-color-picker__actions .mueble-btn { flex: 1; justify-content: center; }
+@media (max-width: 900px) {
+  .mueble-color-modal { align-items: flex-end; padding: 0; }
+  .mueble-color-modal .mueble-color-picker { max-width: none; border-radius: 20px 20px 0 0; padding-bottom: 28px; }
+}
+
+/* ── Biblioteca «Inspírate» desde el configurador (VISION.md §39) ── */
+.mueble-hero-body__actions { display: flex; flex-direction: column; gap: 10px; }
+.inspirate-save-form { display: flex; flex-direction: column; gap: 14px; }
+.inspirate-save-form .mueble-field input { width: 100%; }
+.mueble-panel-summary .mueble-link-btn { align-self: center; margin-top: 4px; }
+.mueble-panel-summary .mueble-link-btn:disabled { opacity: .5; cursor: not-allowed; }

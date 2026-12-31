@@ -8,7 +8,7 @@
 // y hacia arriba desde el piso, z hacia el interior), así que el arrastre y los placeholders
 // aprobados se reutilizan tal cual. Ver mueble-3d-lessons en la memoria antes de tocar esto.
 
-import { useRef, useState, useCallback, useMemo, useEffect, Suspense, Component } from 'react'
+import { useRef, useState, useCallback, useMemo, useEffect, useLayoutEffect, Suspense, Component } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { OrbitControls, useTexture, useGLTF, Html } from '@react-three/drei'
 import * as THREE from 'three'
@@ -47,6 +47,20 @@ function FinishMaterial({ finish, repeatX, repeatY, side = THREE.FrontSide, fall
 // ── Mueble: modelo GLB real (si ya existe) ───────────────────────
 // `centered` solo para muebles de piso: centra el modelo en su caja para que apoye en el piso.
 // Los de pared se dibujan exactamente como en el MVP.
+// `tint` = { nombreDelMaterial: '#hex' }: pinta las partes que el cliente eligió (VISION.md Parte 4).
+// Cada mueble usa su propia copia del material para no pintar los demás muebles iguales.
+function applyTint(root, tint) {
+  root.traverse(obj => {
+    if (!obj.isMesh || Array.isArray(obj.material)) return
+    const base = obj.userData.baseMaterial || (obj.userData.baseMaterial = obj.material)
+    const hex = tint?.[base.name]
+    if (!hex) { obj.material = base; return }
+    const mat = obj.userData.tintMaterial || (obj.userData.tintMaterial = base.clone())
+    mat.color.set(hex)
+    obj.material = mat
+  })
+}
+
 // Suspense cubre la descarga. Si useGLTF rechaza el modelo, conservar
 // la geometría provisional sin desmontar la escena ni perder el arrastre.
 class FurnitureModelBoundary extends Component {
@@ -62,9 +76,12 @@ class FurnitureModelBoundary extends Component {
   }
 }
 
-function GlbFurniturePiece({ design, centered = false }) {
+function GlbFurniturePiece({ design, centered = false, tint }) {
   const { scene } = useGLTF(design.glbUrl)
   const cloned = useMemo(() => scene.clone(true), [scene])
+  const tintKey = JSON.stringify(tint || {})
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => applyTint(cloned, tint), [cloned, tintKey])
   const { scale, offset } = useMemo(() => {
     const box = new THREE.Box3().setFromObject(cloned)
     const size = new THREE.Vector3()
@@ -112,11 +129,20 @@ function measureText(info) {
 }
 
 // Pieza genérica: zona de agarre invisible + modelo + botones + etiqueta de medidas
-function FurniturePiece({ item, design, position, rotationY = 0, centered, drag, selected, info, onPointerDown, onRemove, onRotate }) {
+function FurniturePiece({ item, design, position, rotationY = 0, centered, drag, selected, info, onPointerDown, onRemove, onRotate, onEditColors }) {
+  const canPaint = !!onEditColors && (design.colorParts || []).some(p => p.options?.length)
   const designW = design.widthCm / 100
   const designH = design.heightCm / 100
   const designD = design.depthCm / 100
   const isDragging = drag?.id === item.id
+  const tint = useMemo(() => {
+    const out = {}
+    ;(design.colorParts || []).forEach(p => {
+      const opt = p.options?.find(o => o.name === item.colors?.[p.key]) || p.options?.[0]
+      if (opt) out[p.key] = opt.hex
+    })
+    return out
+  }, [design.colorParts, item.colors])
 
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
@@ -140,19 +166,31 @@ function FurniturePiece({ item, design, position, rotationY = 0, centered, drag,
           />
         </mesh>
         {design.glbUrl
-          ? (
-            <FurnitureModelBoundary key={design.glbUrl} fallback={<PrimitiveFurniturePiece design={design} />}>
-              <GlbFurniturePiece design={design} centered={centered} />
-            </FurnitureModelBoundary>
-          )
+          ? <FurnitureModelBoundary key={design.glbUrl} fallback={<PrimitiveFurniturePiece design={design} />}><GlbFurniturePiece design={design} centered={centered} tint={tint} /></FurnitureModelBoundary>
           : <PrimitiveFurniturePiece design={design} />
         }
       </group>
       {/* × y ⟳ solo en el mueble seleccionado (si se ven siempre estorban). Van encima del
           mueble, no en su centro, para que el dedo que lo arrastra no toque los botones */}
       {selected && !isDragging && (
-      <Html center position={[0, designH / 2, 0]} style={{ pointerEvents: 'none' }}>
+      <Html center zIndexRange={[20, 0]} position={[0, designH / 2, 0]} style={{ pointerEvents: 'none' }}>
         <div className="mueble-stage3d__item-actions" style={{ transform: 'translateY(-26px)' }}>
+          {canPaint && (
+            <button
+              type="button"
+              className="mueble-stage3d__remove"
+              title="Cambiar colores"
+              aria-label="Cambiar colores"
+              style={{ pointerEvents: 'auto' }}
+              onPointerDown={e => e.stopPropagation()}
+              onClick={() => onEditColors(item.id)}
+            >
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 20h9" />
+                <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z" />
+              </svg>
+            </button>
+          )}
           {onRotate && (
             <button
               type="button"
@@ -179,7 +217,7 @@ function FurniturePiece({ item, design, position, rotationY = 0, centered, drag,
       </Html>
       )}
       {isDragging && info && (
-        <Html center position={[0, designH / 2 + 0.12, 0]} style={{ pointerEvents: 'none' }}>
+        <Html center zIndexRange={[20, 0]} position={[0, designH / 2 + 0.12, 0]} style={{ pointerEvents: 'none' }}>
           <span className={`mueble-stage3d__measure ${drag.invalid ? 'mueble-stage3d__measure--bad' : ''}`}>
             {drag.invalid ? 'Aquí choca con otro mueble' : measureText(info)}
           </span>
@@ -204,7 +242,7 @@ function snap1D(center, half, lines) {
 // ── Escena (dentro del Canvas) ───────────────────────────────────
 function Scene({
   space, heightCm, outdoor, wallFinishes, floorFinish, items, designsByKey,
-  focusWall, onFocusWall, resetToken, magnet, onMoveItem, onRemoveItem, onRotateItem, apiRef,
+  focusWall, onFocusWall, resetToken, magnet, onMoveItem, onRemoveItem, onRotateItem, onEditColors, apiRef,
   selectedId, onSelect,
 }) {
   const { camera, size, gl, scene } = useThree()
@@ -590,6 +628,7 @@ function Scene({
     drag,
     onPointerDown: handlePointerDown,
     onRemove: onRemoveItem,
+    onEditColors,
   }
 
   return (
@@ -689,7 +728,7 @@ export default function MuebleStage3D({
   space, heightCm, outdoor, wallFinishes, floorFinish, items, designsByKey,
   focusWall, onFocusWall,
   onMoveItem, onRemoveItem, onRotateItem, onDropDesign, apiRef,
-  selectId, className,
+  selectId, onEditColors, className,
 }) {
   const [dragOver, setDragOver] = useState(false)
   const [resetToken, setResetToken] = useState(0)
@@ -744,6 +783,7 @@ export default function MuebleStage3D({
           magnet // siempre activo: alinea a menos de 3 cm sin que el cliente tenga que decidir
           onMoveItem={onMoveItem}
           onRemoveItem={id => { setSelectedId(null); onRemoveItem(id) }}
+          onEditColors={onEditColors}
           onRotateItem={onRotateItem}
           apiRef={api}
           selectedId={selectedId}

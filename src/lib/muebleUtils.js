@@ -7,9 +7,7 @@ import { SHAPE_LABELS } from '@/lib/muebleGeometry'
 export function buildMuebleWALink(order, waNumber) {
   const { code, wallType, wallFinish, widthCm, heightCm, items, totalPrice, space } = order
 
-  const counts = {}
-  ;(items || []).forEach(i => { counts[i.name] = (counts[i.name] || 0) + 1 })
-  const piezas = Object.entries(counts).map(([name, n]) => `${n}x ${name}`).join(', ') || 'Sin muebles'
+  const piezas = groupItems(items).map(g => `${g.count}x ${g.label}`).join(', ') || 'Sin muebles'
 
   const spaceLines = space
     ? [
@@ -34,6 +32,47 @@ export function buildMuebleWALink(order, waNumber) {
   ].join('\n')
 
   return `https://wa.me/${waNumber.replace(/\D/g, '')}?text=${encodeURIComponent(msg)}`
+}
+
+// ── Colores por parte (VISION.md Parte 4) ─────────────────────────
+// En el configurador un ítem guarda `colors` como mapa { parte: nombreDelColor }; en el pedido
+// el servidor lo devuelve como lista [{ part, label, name, hex }].
+
+/** Colores de fábrica de un diseño: la primera opción de cada parte. */
+export function defaultItemColors(design) {
+  const out = {}
+  ;(design?.colorParts || []).forEach(p => { if (p.options?.length) out[p.key] = p.options[0].name })
+  return out
+}
+
+/** Lista [{ part, label, name, hex }] de un ítem del configurador según su diseño. */
+export function itemColorList(item, design) {
+  return (design?.colorParts || []).filter(p => p.options?.length).map(p => {
+    const opt = p.options.find(o => o.name === item?.colors?.[p.key]) || p.options[0]
+    return { part: p.key, label: p.label, name: opt.name, hex: opt.hex }
+  })
+}
+
+/** "Madera: Natural, Fieltro: Gris" */
+export function colorsText(colors) {
+  return (colors || []).map(c => `${c.label}: ${c.name}`).join(', ')
+}
+
+/**
+ * Agrupa muebles iguales (mismo nombre y mismos colores) para resúmenes y WhatsApp.
+ * `getColors(item)` devuelve la lista de colores del ítem (por defecto `item.colors`).
+ */
+export function groupItems(items, getColors = (i) => i.colors) {
+  const groups = new Map()
+  ;(items || []).forEach(i => {
+    const colors = Array.isArray(getColors(i)) ? getColors(i) : []
+    const text = colorsText(colors)
+    const key = `${i.name}|${text}`
+    const g = groups.get(key) || { key, name: i.name, colors, colorsText: text, price: i.price || 0, count: 0 }
+    g.count++
+    groups.set(key, g)
+  })
+  return [...groups.values()].map(g => ({ ...g, label: g.colorsText ? `${g.name} (${g.colorsText})` : g.name }))
 }
 
 /** Sum of placed item prices — sin cargo base (ver VISION.md §17) */

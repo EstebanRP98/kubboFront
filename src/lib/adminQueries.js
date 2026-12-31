@@ -158,7 +158,7 @@ export const GET_PENDING_MUEBLE_ORDERS = gql`
       id code widthCm heightCm totalPrice snapshotImageUrl status expiresAt createdAt
       wallType { key name }
       wallFinish { key name kind colorHex textureUrl }
-      items { designKey name glbUrl xCm yCm price mount wallIndex floorXCm floorZCm rotationDeg widthCm heightCm depthCm }
+      items { designKey name glbUrl xCm yCm price mount wallIndex floorXCm floorZCm rotationDeg widthCm heightCm depthCm colors { part label name hex } }
       space {
         heightCm lengthsCm
         ambient { key name outdoor }
@@ -211,6 +211,7 @@ export const GET_ADMIN_MUEBLE_CATALOG = gql`
     }
     adminFurnitureDesigns {
       id key name glbUrl thumbnailUrl widthCm heightCm depthCm price mount scope available order
+      colorParts { key label options { name hex } }
     }
   }
 `

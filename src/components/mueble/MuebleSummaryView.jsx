@@ -4,8 +4,9 @@ import React from 'react'
 import { useRouter } from 'next/navigation'
 import { useQuery } from '@apollo/client'
 import { GET_DRAFT_MUEBLE_ORDER } from '@/lib/muebleQueries'
-import { buildMuebleWALink } from '@/lib/muebleUtils'
+import { buildMuebleWALink, groupItems } from '@/lib/muebleUtils'
 import { ArrowIcon } from '@/components/mueble/MuebleIcons'
+import { MuebleColorChips } from '@/components/mueble/MuebleColors'
 
 export default function MuebleSummaryView({ code, onBack }) {
   const router = useRouter()
@@ -37,8 +38,7 @@ export default function MuebleSummaryView({ code, onBack }) {
   const waNumber = process.env.NEXT_PUBLIC_WA_NUMBER || '+593992958177'
   const waLink = buildMuebleWALink(order, waNumber)
 
-  const counts = new Map()
-  ;(order.items || []).forEach(i => counts.set(i.name, (counts.get(i.name) || 0) + 1))
+  const groups = groupItems(order.items)
 
   const expiresDate = new Date(order.expiresAt)
   const expiresStr = expiresDate.toLocaleDateString('es-EC', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
@@ -87,15 +87,15 @@ export default function MuebleSummaryView({ code, onBack }) {
               </>
             )}
             <div className="mueble-summary-divider" />
-            {[...counts.entries()].map(([name, n]) => {
-              const price = order.items.find(i => i.name === name)?.price || 0
-              return (
-                <div key={name} className="mueble-summary-row">
-                  <span>{n} {name}{n > 1 ? 's' : ''} × ${price}</span>
-                  <span>${(n * price).toFixed(2)}</span>
-                </div>
-              )
-            })}
+            {groups.map(g => (
+              <div key={g.key} className="mueble-summary-row">
+                <span>
+                  {g.count} {g.name}{g.count > 1 ? 's' : ''} × ${g.price}
+                  <MuebleColorChips colors={g.colors} />
+                </span>
+                <span>${(g.count * g.price).toFixed(2)}</span>
+              </div>
+            ))}
             <div className="mueble-summary-divider" />
             <div className="mueble-summary-total">
               <span>Total</span>

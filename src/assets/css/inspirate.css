@@ -1,0 +1,199 @@
+/* ═══════════════════════════════════════════════════
+   INSPÍRATE CON MYKUBBO — inspirate.css (VISION.md Parte 4, §39)
+   Mismo estilo que el home y Arma tu Mueble: variables --tg-*, títulos Baloo Bhaina 2,
+   botones .mueble-btn (con la flecha de la plantilla).
+   ═══════════════════════════════════════════════════ */
+
+.inspirate-page {
+  min-height: 60vh;
+  background: var(--tg-color-gray-4);
+  font-family: var(--tg-body-font-family);
+  color: var(--tg-body-color);
+  padding: 48px 16px 80px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+}
+.inspirate-page > * { width: 100%; max-width: 1180px; }
+
+/* ── Encabezado ── */
+.inspirate-head { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; }
+.inspirate-head__title {
+  font-family: var(--tg-heading-font-family);
+  font-weight: var(--tg-fw-bold);
+  font-size: 44px;
+  line-height: 1.1;
+  color: var(--tg-heading-color);
+  margin: 0;
+}
+.inspirate-head__desc { max-width: 620px; margin: 0; font-size: 16px; line-height: 1.75; }
+
+/* ── Filtros ── */
+.inspirate-filters { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 20px; }
+.inspirate-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.inspirate-chips button {
+  border: 1px solid var(--tg-border-3);
+  background: #fff;
+  color: var(--tg-heading-color);
+  border-radius: 100px;
+  padding: 9px 18px 6px;
+  font-family: var(--tg-heading-font-family);
+  font-weight: var(--tg-fw-semi-bold);
+  font-size: 16px;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: all .2s ease-out;
+}
+.inspirate-chips button:hover { border-color: var(--tg-theme-primary); color: var(--tg-theme-primary); }
+.inspirate-chips button.active { background: var(--tg-theme-primary); border-color: var(--tg-theme-primary); color: var(--tg-color-white-default); }
+.inspirate-select { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; font-weight: var(--tg-fw-semi-bold); color: var(--tg-heading-color); }
+.inspirate-select select {
+  border: 1px solid var(--tg-border-3);
+  border-radius: 100px;
+  background: #fff;
+  padding: 8px 14px;
+  font-size: 14px;
+  color: var(--tg-heading-color);
+}
+
+/* ── Tarjetas ── */
+.inspirate-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 24px; }
+.inspirate-card {
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 10px 40px rgba(0, 33, 105, .08);
+  text-decoration: none;
+  color: inherit;
+  transition: transform .25s ease-out, box-shadow .25s ease-out;
+}
+.inspirate-card:hover { transform: translateY(-4px); box-shadow: 0 16px 44px rgba(0, 33, 105, .14); color: inherit; }
+.inspirate-card__img {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background: linear-gradient(170deg, var(--tg-theme-tertiary) 0%, #e9e1f8 100%);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2.4rem;
+}
+.inspirate-card__img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.inspirate-card__badge {
+  position: absolute;
+  z-index: 1;
+  top: 12px; left: 12px;
+  background: var(--tg-color-yellow-default);
+  color: var(--tg-theme-secondary);
+  font-family: var(--tg-heading-font-family);
+  font-weight: var(--tg-fw-semi-bold);
+  font-size: 14px;
+  line-height: 1;
+  padding: 7px 12px 4px;
+  border-radius: 100px;
+}
+.inspirate-card__body { padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 4px; }
+.inspirate-card__title {
+  font-family: var(--tg-heading-font-family);
+  font-weight: var(--tg-fw-bold);
+  font-size: 22px;
+  line-height: 1.2;
+  color: var(--tg-heading-color);
+  margin: 0;
+}
+.inspirate-card__creator { font-size: 14px; color: var(--tg-color-gray-7); }
+
+.inspirate-more { max-width: 260px; align-self: center; }
+.inspirate-empty { display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; padding: 40px 0; }
+.inspirate-empty p { margin: 0; font-size: 16px; }
+.inspirate-empty .mueble-btn { width: auto; }
+
+.inspirate-cta {
+  display: flex; flex-direction: column; align-items: center; gap: 14px;
+  padding: 30px 20px;
+  background: #fff;
+  border-radius: 24px;
+  text-align: center;
+  font-family: var(--tg-heading-font-family);
+  font-weight: var(--tg-fw-semi-bold);
+  font-size: 20px;
+  color: var(--tg-heading-color);
+}
+.inspirate-cta .mueble-btn { width: auto; }
+
+/* ── Página de un diseño ── */
+.inspirate-back {
+  display: inline-flex; align-items: center; gap: 10px;
+  align-self: center;
+  font-family: var(--tg-heading-font-family);
+  font-weight: var(--tg-fw-semi-bold);
+  font-size: 16px;
+  color: var(--tg-theme-primary);
+  text-decoration: none;
+}
+.inspirate-back .mueble-arrow { transform: translateY(-2px) scaleX(-1); }
+.inspirate-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 28px;
+  background: #fff;
+  border-radius: 30px;
+  padding: 24px;
+  box-shadow: 0 10px 40px rgba(0, 33, 105, .08);
+}
+.inspirate-detail__photos { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.inspirate-detail__main {
+  aspect-ratio: 4 / 3;
+  border-radius: 20px;
+  overflow: hidden;
+  background: linear-gradient(170deg, var(--tg-theme-tertiary) 0%, #e9e1f8 100%);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 3rem;
+  position: relative;
+}
+.inspirate-detail__main img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.inspirate-detail__thumbs { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; }
+.inspirate-detail__thumbs button {
+  flex: none;
+  width: 104px;
+  display: flex; flex-direction: column; gap: 4px;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  background: var(--tg-color-gray-4);
+  padding: 4px;
+  font-size: 12px;
+  color: var(--tg-body-color);
+  cursor: pointer;
+}
+.inspirate-detail__thumbs button.active { border-color: var(--tg-theme-primary); }
+.inspirate-detail__thumbs img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; }
+.inspirate-detail__info { display: flex; flex-direction: column; gap: 16px; padding: 8px 4px; }
+.inspirate-detail__title {
+  font-family: var(--tg-heading-font-family);
+  font-weight: var(--tg-fw-bold);
+  font-size: 38px;
+  line-height: 1.1;
+  color: var(--tg-heading-color);
+  margin: 0;
+}
+.inspirate-detail__creator { font-size: 15px; }
+.inspirate-detail__creator a { color: var(--tg-theme-primary); font-weight: var(--tg-fw-semi-bold); }
+.inspirate-detail__pieces { background: var(--tg-color-gray-4); border-radius: 18px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
+.inspirate-detail__pieces .mueble-panel-section__label { font-size: 18px; }
+.inspirate-detail__pieces ul { margin: 0; padding-left: 18px; font-size: 15px; }
+.inspirate-detail__note { margin: 0; font-size: 14px; color: var(--tg-color-gray-7); line-height: 1.6; }
+.inspirate-detail__actions { display: flex; flex-direction: column; gap: 10px; }
+.inspirate-detail__share-msg { text-align: center; font-size: 13px; color: var(--tg-theme-primary); font-weight: var(--tg-fw-semi-bold); }
+
+/* ── Celular ── */
+@media (max-width: 900px) {
+  .inspirate-detail { grid-template-columns: 1fr; padding: 14px; gap: 16px; border-radius: 24px; }
+  .inspirate-detail__title { font-size: 32px; }
+}
+@media (max-width: 575px) {
+  .inspirate-page { padding: 32px 16px 64px; gap: 22px; }
+  .inspirate-head__title { font-size: 34px; }
+  .inspirate-grid { grid-template-columns: 1fr; gap: 18px; }
+  .inspirate-filters { justify-content: flex-start; }
+  .inspirate-chips { justify-content: flex-start; }
+}

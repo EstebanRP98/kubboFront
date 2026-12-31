@@ -8,6 +8,7 @@ const NAV = [
   { href: '/admin/dashboard', label: 'Inicio' },
   { href: '/admin/catalogo',  label: 'Catálogo' },
   { href: '/admin/pedidos',   label: 'Pedidos' },
+  { href: '/admin/biblioteca', label: 'Biblioteca' },
 ]
 
 export default function AdminLayout({ children }) {
