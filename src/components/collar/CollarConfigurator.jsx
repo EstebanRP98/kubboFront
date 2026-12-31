@@ -620,7 +620,7 @@ export default function CollarConfigurator() {
           const canvas = await html2canvas(previewRef.current, { scale: 2, useCORS: true })
           const blob = await new Promise(res => canvas.toBlob(res, 'image/png'))
           if (blob) {
-            // BIZ-56: subida pública limitada por POST /collar/upload-url (POST prefirmado de S3, máx. 5 MB)
+            // BIZ-56: subida pública limitada por POST /collar/upload-url (PUT prefirmado a S3, máx. 5 MB)
             snapshotKey = await uploadCollarDraftSnapshot(blob)
           }
         } catch { /* snapshot optional */ }
