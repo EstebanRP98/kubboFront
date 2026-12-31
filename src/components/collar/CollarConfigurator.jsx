@@ -9,7 +9,8 @@ import {
   SortableContext, useSortable, horizontalListSortingStrategy, arrayMove,
 } from '@dnd-kit/sortable'
 
-import { GET_COLLAR_CONFIG, CREATE_DRAFT_ORDER, GET_UPLOAD_URL } from '@/lib/collarQueries'
+import { GET_COLLAR_CONFIG, CREATE_DRAFT_ORDER } from '@/lib/collarQueries'
+import { uploadCollarDraftSnapshot } from '@/lib/collarUpload'
 import { calcPrice, BEAD_COLORS, LETTER_PALETTE } from '@/lib/collarUtils'
 import CollarSummaryView from '@/components/collar/CollarSummaryView'
 
@@ -547,7 +548,6 @@ export default function CollarConfigurator() {
     errorPolicy: 'all',
   })
   const [createDraft, { loading: submitting }] = useMutation(CREATE_DRAFT_ORDER)
-  const [getUploadUrl] = useMutation(GET_UPLOAD_URL)
 
   const [step, setStep]                   = useState('hero')
   const [draftCode, setDraftCode]         = useState(null)
@@ -620,14 +620,8 @@ export default function CollarConfigurator() {
           const canvas = await html2canvas(previewRef.current, { scale: 2, useCORS: true })
           const blob = await new Promise(res => canvas.toBlob(res, 'image/png'))
           if (blob) {
-            const filename = `drafts/snapshots/tmp_${Date.now()}.png`
-            const { data: urlData } = await getUploadUrl({ variables: { filename, contentType: 'image/png' } })
-            if (urlData?.getUploadUrl) {
-              await fetch(urlData.getUploadUrl.uploadUrl, {
-                method: 'PUT', body: blob, headers: { 'Content-Type': 'image/png' },
-              })
-              snapshotKey = urlData.getUploadUrl.key
-            }
+            // BIZ-56: subida pública limitada por POST /collar/upload-url (PUT prefirmado a S3, máx. 5 MB)
+            snapshotKey = await uploadCollarDraftSnapshot(blob)
           }
         } catch { /* snapshot optional */ }
       }

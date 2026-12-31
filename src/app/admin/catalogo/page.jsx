@@ -311,7 +311,7 @@ export default function AdminCatalogoPage() {
     setCharmUploading(true)
     try {
       const filename = `charms/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`
-      const { data: urlData } = await getCharmUploadUrl({ variables: { filename, contentType: file.type } })
+      const { data: urlData } = await getCharmUploadUrl({ variables: { filename, contentType: file.type, contentLength: file.size } })
       await fetch(urlData.getCharmUploadUrl.uploadUrl, { method: 'PUT', body: file, headers: { 'Content-Type': file.type } })
       setCharmForm(f => ({ ...f, imageUrl: urlData.getCharmUploadUrl.publicUrl }))
       notify('Imagen subida.')
