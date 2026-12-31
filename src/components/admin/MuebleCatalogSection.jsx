@@ -386,7 +386,7 @@ export default function MuebleCatalogSection() {
     try {
       const filename = `${prefix}/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`
       const contentType = field === 'glbUrl' ? (file.type || 'model/gltf-binary') : file.type
-      const { data: urlData } = await getUrl({ variables: { filename, contentType } })
+      const { data: urlData } = await getUrl({ variables: { filename, contentType, contentLength: file.size } })
       const payload = Object.values(urlData)[0]
       const res = await fetch(payload.uploadUrl, { method: 'PUT', body: file, headers: { 'Content-Type': contentType } })
       if (!res.ok) throw new Error('No se pudo subir el archivo')

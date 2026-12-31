@@ -593,7 +593,11 @@ export default function MuebleConfigurator() {
   const uploadShot = async (dataUrl, name) => {
     const blob = await (await fetch(dataUrl)).blob()
     const filename = `drafts/mueble-snapshots/tmp_${Date.now()}_${name}.jpg`
-    const { data: urlData } = await getUploadUrl({ variables: { filename, contentType: 'image/jpeg' } })
+    // BIZ-56: getMuebleUploadUrl exige sesión de admin y el tamaño firmado
+    const { data: urlData } = await getUploadUrl({
+      variables: { filename, contentType: 'image/jpeg', contentLength: blob.size },
+      context: adminContext(),
+    })
     if (!urlData?.getMuebleUploadUrl) return ''
     const res = await fetch(urlData.getMuebleUploadUrl.uploadUrl, {
       method: 'PUT', body: blob, headers: { 'Content-Type': 'image/jpeg' },

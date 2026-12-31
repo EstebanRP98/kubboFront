@@ -53,8 +53,8 @@ export const CREATE_DRAFT_MUEBLE_ORDER = gql`
 `
 
 export const GET_MUEBLE_UPLOAD_URL = gql`
-  mutation GetMuebleUploadUrl($filename: String!, $contentType: String!) {
-    getMuebleUploadUrl(filename: $filename, contentType: $contentType) {
+  mutation GetMuebleUploadUrl($filename: String!, $contentType: String!, $contentLength: Int!) {
+    getMuebleUploadUrl(filename: $filename, contentType: $contentType, contentLength: $contentLength) {
       uploadUrl publicUrl key
     }
   }

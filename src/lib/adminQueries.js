@@ -128,8 +128,8 @@ export const DELETE_COLLAR_CHARM = gql`
 `
 
 export const GET_CHARM_UPLOAD_URL = gql`
-  mutation GetCharmUploadUrl($filename: String!, $contentType: String!) {
-    getCharmUploadUrl(filename: $filename, contentType: $contentType) {
+  mutation GetCharmUploadUrl($filename: String!, $contentType: String!, $contentLength: Int!) {
+    getCharmUploadUrl(filename: $filename, contentType: $contentType, contentLength: $contentLength) {
       uploadUrl publicUrl key
     }
   }
@@ -244,8 +244,8 @@ export const DELETE_WALL_FINISH = gql`
   mutation DeleteWallFinish($id: ID!) { deleteWallFinish(id: $id) }
 `
 export const GET_WALL_FINISH_TEXTURE_UPLOAD_URL = gql`
-  mutation GetWallFinishTextureUploadUrl($filename: String!, $contentType: String!) {
-    getWallFinishTextureUploadUrl(filename: $filename, contentType: $contentType) {
+  mutation GetWallFinishTextureUploadUrl($filename: String!, $contentType: String!, $contentLength: Int!) {
+    getWallFinishTextureUploadUrl(filename: $filename, contentType: $contentType, contentLength: $contentLength) {
       uploadUrl publicUrl key
     }
   }
@@ -265,15 +265,15 @@ export const DELETE_FURNITURE_DESIGN = gql`
   mutation DeleteFurnitureDesign($id: ID!) { deleteFurnitureDesign(id: $id) }
 `
 export const GET_FURNITURE_GLB_UPLOAD_URL = gql`
-  mutation GetFurnitureGlbUploadUrl($filename: String!, $contentType: String!) {
-    getFurnitureGlbUploadUrl(filename: $filename, contentType: $contentType) {
+  mutation GetFurnitureGlbUploadUrl($filename: String!, $contentType: String!, $contentLength: Int!) {
+    getFurnitureGlbUploadUrl(filename: $filename, contentType: $contentType, contentLength: $contentLength) {
       uploadUrl publicUrl key
     }
   }
 `
 export const GET_FURNITURE_THUMBNAIL_UPLOAD_URL = gql`
-  mutation GetFurnitureThumbnailUploadUrl($filename: String!, $contentType: String!) {
-    getFurnitureThumbnailUploadUrl(filename: $filename, contentType: $contentType) {
+  mutation GetFurnitureThumbnailUploadUrl($filename: String!, $contentType: String!, $contentLength: Int!) {
+    getFurnitureThumbnailUploadUrl(filename: $filename, contentType: $contentType, contentLength: $contentLength) {
       uploadUrl publicUrl key
     }
   }
@@ -308,8 +308,8 @@ export const DELETE_FLOOR_FINISH = gql`
   mutation DeleteFloorFinish($id: ID!) { deleteFloorFinish(id: $id) }
 `
 export const GET_FLOOR_FINISH_TEXTURE_UPLOAD_URL = gql`
-  mutation GetFloorFinishTextureUploadUrl($filename: String!, $contentType: String!) {
-    getFloorFinishTextureUploadUrl(filename: $filename, contentType: $contentType) {
+  mutation GetFloorFinishTextureUploadUrl($filename: String!, $contentType: String!, $contentLength: Int!) {
+    getFloorFinishTextureUploadUrl(filename: $filename, contentType: $contentType, contentLength: $contentLength) {
       uploadUrl publicUrl key
     }
   }
