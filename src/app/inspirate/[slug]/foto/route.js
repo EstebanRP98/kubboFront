@@ -4,7 +4,8 @@ import { fetchLibraryMeta } from '@/lib/libraryServer'
 export const dynamic = 'force-dynamic'
 
 export async function GET(_req, { params }) {
-  const meta = await fetchLibraryMeta(params.slug)
+  const { slug } = await params
+  const meta = await fetchLibraryMeta(slug)
   if (!meta?.coverUrl) return new Response('No encontrado', { status: 404 })
   try {
     const img = await fetch(meta.coverUrl, { cache: 'no-store' })

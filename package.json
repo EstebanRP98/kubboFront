@@ -12,25 +12,25 @@
     "@apollo/client": "^3.13.8",
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",
-    "@react-three/drei": "^9.122.0",
-    "@react-three/fiber": "^8.18.0",
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
     "aos": "^2.3.4",
     "bootstrap": "^5.3.3",
     "firebase": "^11.10.0",
     "graphql": "^16.11.0",
     "html2canvas": "^1.4.1",
     "jquery": "^3.7.1",
-    "next": "14.2.16",
-    "react": "^18",
+    "next": "15.5.31",
+    "react": "~19.2.9",
     "react-bootstrap": "^2.10.5",
     "react-countdown": "^2.3.6",
     "react-countup": "^6.5.3",
-    "react-dom": "^18",
+    "react-dom": "~19.2.9",
     "react-icons": "^5.5.0",
     "react-iframe": "^1.8.5",
     "react-intersection-observer": "^9.13.1",
-    "react-select": "^5.8.2",
-    "react-slick": "^0.30.2",
+    "react-select": "^5.9.0",
+    "react-slick": "^0.30.3",
     "reactjs-popup": "^2.0.6",
     "slick-carousel": "^1.8.1",
     "swiper": "^11.0.2",
@@ -40,6 +40,11 @@
   },
   "devDependencies": {
     "eslint": "^8",
-    "eslint-config-next": "14.2.16"
+    "eslint-config-next": "15.5.31"
+  },
+  "overrides": {
+    "next": {
+      "postcss": "^8.5.23"
+    }
   }
 }

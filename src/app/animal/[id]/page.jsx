@@ -4,8 +4,8 @@ import { Layout } from "@/layouts/Layout";
 import React from "react";
 
 // Corrected: Destructure 'params' from the argument object
-export default function AnimalDetails({ params }) {
-  const { id } = params; // Now 'id' will be correctly extracted
+export default async function AnimalDetails({ params }) {
+  const { id } = await params; // Now 'id' will be correctly extracted
   console.log('ID from page params:', id);
   return (
     <Layout breadcrumbTitle="Pet Details">
