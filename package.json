@@ -16,7 +16,7 @@
     "@react-three/fiber": "^9.8.2",
     "aos": "^2.3.4",
     "bootstrap": "^5.3.3",
-    "firebase": "^11.10.0",
+    "firebase": "^13.5.1",
     "graphql": "^16.11.0",
     "html2canvas": "^1.4.1",
     "jquery": "^3.7.1",
