@@ -5,10 +5,11 @@ export const metadata = {
   title: 'Tu Pedido de Mueble | MyKubbo',
 }
 
-export default function MuebleCodePage({ params }) {
+export default async function MuebleCodePage({ params }) {
+  const { code } = await params
   return (
     <Layout header={1} footer={1}>
-      <MuebleSummaryView code={params.code} />
+      <MuebleSummaryView code={code} />
     </Layout>
   )
 }

@@ -4,6 +4,7 @@ export const metadata = {
   title: 'Tu Pedido | MyKubbo',
 }
 
-export default function CollarCodePage({ params }) {
-  return <CollarSummaryView code={params.code} />
+export default async function CollarCodePage({ params }) {
+  const { code } = await params
+  return <CollarSummaryView code={code} />
 }
